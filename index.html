@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ogawa Jiu-Jitsu</title>
+<meta name="theme-color" content="#0B0D11">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ogawa">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=DM+Sans:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <img id="logoTop" class="logoTop hidden" alt="Logo da equipe">
+  <span id="beltTop" class="belt" aria-hidden="true"></span>
+  <h1 id="teamName">OGAWA JIU-JITSU</h1>
+  <div class="who" id="who"></div>
+</header>
+<main>
+
+<!-- LER -->
+<section id="v-ler">
+  <div class="sess">
+    <label for="sTipo" class="sr">Tipo de treino</label>
+    <select id="sTipo"><option value="aula">Aula normal</option><option value="treinao">Treinão</option><option value="evento">Evento</option></select>
+    <input id="sEvento" class="hidden" placeholder="Nome do evento" aria-label="Nome do evento">
+  </div>
+  <div id="camOff" class="off">
+    <h2>Ler cartão</h2>
+    <p id="dojoNow"></p>
+    <button class="btn big" id="startCam">Abrir câmera</button>
+  </div>
+  <div id="camOn" class="hidden">
+    <div class="cam" id="camBox"><video id="video" playsinline muted autoplay></video><div class="frame"></div>
+      <div class="tools"><button id="torch" class="hidden">Luz</button><button id="stopCam">Fechar</button></div>
+      <div class="st" id="camSt">Aponte para o QR do cartão</div></div>
+  </div>
+  <div class="row mt">
+    <input id="numIn" inputmode="numeric" placeholder="Ou digite o nº do cartão" aria-label="Número do cartão">
+    <button class="btn dk sm" id="numBtn">Registrar</button>
+  </div>
+  <div id="res"></div>
+  <div class="card mt" id="agora"></div>
+</section>
+
+<!-- ALUNOS -->
+<section id="v-alunos" class="hidden">
+  <h2 class="h2">Alunos</h2>
+  <div class="row"><button class="btn sm" id="novoBtn">+ Novo aluno</button><button class="btn sm alt" id="partBtn">+ Aula particular</button></div>
+  <button class="btn dk" id="campBtn">+ Resultado de campeonato</button>
+  <div class="row mt"><input id="busca" placeholder="Buscar nome ou nº" aria-label="Buscar"><select id="fDojo" aria-label="Filtrar dojo"></select></div>
+  <div class="card mt list" id="lista"></div>
+  <button class="btn alt" id="toPrint">Imprimir cartões</button>
+</section>
+
+<section id="v-novo" class="hidden">
+  <h2 class="h2" id="novoT">Novo aluno</h2>
+  <form class="card" id="fNovo" autocomplete="off">
+    <label for="nNome">Nome</label><input id="nNome" required>
+    <div class="row"><div><label for="nCat">Categoria</label><select id="nCat"><option value="kids">Criança</option><option value="adulto">Adulto</option></select></div>
+    <div><label for="nFaixa">Faixa</label><select id="nFaixa"></select></div></div>
+    <div class="row"><div><label for="nGraus">Graus</label><select id="nGraus"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select></div>
+    <div><label for="nPag">Pagamento</label><select id="nPag"><option value="dia">Em dia</option><option value="pend">Pendente</option><option value="bolsa">Bolsista</option></select></div></div>
+    <div id="bolsaBox" class="hidden sub">
+      <div class="row"><div><label for="nBDe">Bolsa desde</label><input id="nBDe" type="date"></div><div><label for="nBAte">Até (se souber)</label><input id="nBAte" type="date"></div></div>
+      <label for="nBMot">Motivo da bolsa (só a direção vê)</label><input id="nBMot" placeholder="Ex.: pais dispensados da fábrica">
+    </div>
+    <label for="nDojo">Dojo de origem</label><select id="nDojo"></select>
+    <label for="nProf">Professor responsável</label><input id="nProf" list="profs" required><datalist id="profs"></datalist>
+    <label for="nCont">Contato (pais ou aluno)</label><input id="nCont" inputmode="tel">
+    <label for="nFaixaDesde">Na faixa atual desde</label><input id="nFaixaDesde" type="date">
+    <button class="btn" type="submit">Salvar e gerar cartão</button>
+    <button class="btn alt" type="button" id="cancelNovo">Cancelar</button>
+  </form>
+</section>
+
+<section id="v-aluno" class="hidden"></section>
+
+<section id="v-part" class="hidden">
+  <h2 class="h2">Aula particular</h2>
+  <form class="card" id="fPart" autocomplete="off">
+    <p class="muted" id="partProf"></p>
+    <div class="row"><div><label for="pData">Data</label><input id="pData" type="date" required></div>
+    <div><label for="pHora">Início</label><input id="pHora" type="time" required></div></div>
+    <label for="pDur">Duração (minutos)</label><input id="pDur" inputmode="numeric" value="60" required>
+    <label>Alunos presentes</label><div id="pAlunos" class="checks"></div>
+    <label for="pTec">Técnicas passadas</label><input id="pTec" placeholder="Ex.: fuga da montada, raspagem de gancho" required>
+    <p class="muted" id="partNota"></p>
+    <button class="btn" type="submit">Registrar aula particular</button>
+    <button class="btn alt" type="button" id="cancelPart">Cancelar</button>
+  </form>
+</section>
+
+<section id="v-camp" class="hidden">
+  <h2 class="h2">Resultado de campeonato</h2>
+  <form class="card" id="fCamp" autocomplete="off">
+    <label for="cpNome">Campeonato</label><input id="cpNome" list="cpNomes" placeholder="Ex.: Copa Aichi 2026" required><datalist id="cpNomes"></datalist>
+    <label for="cpData">Data</label><input id="cpData" type="date" required>
+    <label for="cpAluno">Aluno</label><select id="cpAluno"></select>
+    <div class="row"><div><label for="cpRes">Resultado</label><select id="cpRes"><option value="ouro">🥇 Ouro</option><option value="prata">🥈 Prata</option><option value="bronze">🥉 Bronze</option><option value="part">Participou</option></select></div>
+    <div><label for="cpCat">Categoria (opcional)</label><input id="cpCat" placeholder="Ex.: infantil leve"></div></div>
+    <button class="btn" type="submit">Salvar resultado</button>
+    <button class="btn alt" type="button" id="cancelCamp">Voltar</button>
+    <p class="muted">Depois de salvar, o formulário continua aberto para registrar o próximo aluno do mesmo campeonato.</p>
+  </form>
+</section>
+
+<!-- MURAL -->
+<section id="v-mural" class="hidden">
+  <h2 class="h2">Mural dos professores</h2>
+  <p class="muted">Avisos da direção, seminários e treinos só para professores.</p>
+  <button class="btn" id="mNovo">+ Nova publicação</button>
+  <div id="muralList" class="mt"></div>
+  <p class="muted center">Nesta versão, o mural fica neste celular e passa para os outros pela cópia de segurança. Na versão 2, com internet, todos os professores veem na hora.</p>
+</section>
+<section id="v-post" class="hidden">
+  <h2 class="h2">Nova publicação</h2>
+  <form class="card" id="fPost" autocomplete="off">
+    <label for="poTipo">Tipo</label><select id="poTipo"><option value="seminario">Seminário</option><option value="treino">Treino de professores</option><option value="aviso">Aviso</option></select>
+    <label for="poTit">Título</label><input id="poTit" required>
+    <label for="poTxt">Texto</label><textarea id="poTxt" rows="4"></textarea>
+    <div class="row"><div><label for="poData">Data</label><input id="poData" type="date"></div><div><label for="poHora">Hora</label><input id="poHora" type="time"></div></div>
+    <label for="poLocal">Local</label><input id="poLocal">
+    <button class="btn" type="submit">Publicar</button>
+    <button class="btn alt" type="button" id="cancelPost">Cancelar</button>
+  </form>
+</section>
+
+<!-- TEMPO -->
+<section id="v-tempo" class="hidden">
+  <div class="seg2" role="tablist">
+    <button id="mAula" role="tab" aria-selected="true">Aula</button><button id="mRola" role="tab" aria-selected="false">Rola</button>
+  </div>
+  <div class="clock" id="clock">
+    <div class="phase" id="tPhase">Aquecimento</div>
+    <div class="digits" id="tDigits">15:00</div>
+    <div class="next" id="tNext">Depois: Técnica</div>
+  </div>
+  <div class="row mt">
+    <button class="btn big" id="tStart">Iniciar</button>
+  </div>
+  <div class="row">
+    <button class="btn dk" id="tSkip">Pular etapa</button><button class="btn dk" id="tReset">Zerar</button>
+  </div>
+  <div class="card mt" id="tCfgAula">
+    <h3 class="h3">Tempo de cada etapa (minutos)</h3>
+    <div class="steps" id="tSteps"></div>
+    <p class="muted">Os tempos ficam salvos neste celular, para cada professor ajustar a sua aula.</p>
+  </div>
+  <div class="card mt hidden" id="tCfgRola">
+    <h3 class="h3">Rola</h3>
+    <div class="stepper"><span>Tempo de cada round</span><button data-r="-1" aria-label="Menos 1 minuto">−</button><b id="rMin">5</b><span class="u">min</span><button data-r="1" aria-label="Mais 1 minuto">+</button></div>
+    <p class="muted">Ao terminar, o sino toca. Aperte Iniciar para o próximo round.</p>
+  </div>
+  <div class="card mt">
+    <label class="tog"><input type="checkbox" id="tAviso"> Aviso quando faltar 30 segundos</label>
+    <button class="btn dk" id="tTest">Testar o sino</button>
+  </div>
+</section>
+
+<!-- PAINEL -->
+<section id="v-painel" class="hidden"><h2 class="h2">Painel da equipe</h2><div id="painel"></div></section>
+
+<!-- AJUSTES -->
+<section id="v-config" class="hidden">
+  <h2 class="h2">Ajustes</h2>
+  <div class="card">
+    <h3 class="h3">Este celular</h3>
+    <label for="cNome">Seu nome</label><input id="cNome" autocomplete="off">
+    <label for="cDojo">Dojo onde você está dando aula</label><select id="cDojo"></select>
+    <label for="cPapel">Ver o app como</label>
+    <select id="cPapel"><option value="lider">Administrador (vê tudo)</option><option value="resp">Professor (detalhes só dos seus alunos)</option><option value="outro">Faixa-preta de outra filial</option></select>
+    <button class="btn" id="saveMe">Salvar</button>
+  </div>
+  <div class="card">
+    <h3 class="h3">Equipe</h3>
+    <label for="cEquipe">Nome da equipe</label><input id="cEquipe" autocomplete="off">
+    <label>Logo da equipe</label>
+    <div class="row" style="align-items:center"><div class="logoBox"><img id="logoPrev" alt="Logo atual" class="hidden"><span id="logoNone" class="muted">Sem logo</span></div>
+      <div><label class="btn dk sm" for="logoIn" style="margin:0">Escolher imagem</label><button class="btn sm alt mt" id="logoDel" type="button">Tirar logo</button></div></div>
+    <input type="file" id="logoIn" accept="image/*" class="hidden">
+    <label for="cDojos">Dojos (separe por vírgula)</label><input id="cDojos" placeholder="Ex.: Toyota, Okazaki, Anjo" autocomplete="off">
+    <div class="row"><div><label for="cMk">Treinos por grau (criança)</label><input id="cMk" inputmode="numeric"></div>
+    <div><label for="cMa">Treinos por grau (adulto)</label><input id="cMa" inputmode="numeric"></div></div>
+    <label for="cSum">Dias sem treinar para “sumido”</label><input id="cSum" inputmode="numeric">
+    <label for="cCred">Professores credenciados para aula particular (separe por vírgula)</label><input id="cCred" autocomplete="off">
+    <label class="tog"><input type="checkbox" id="cAprov"> Aula particular precisa de aprovação de um administrador</label>
+    <button class="btn" id="saveEq">Salvar equipe</button>
+  </div>
+  <div class="card">
+    <h3 class="h3">Cópia de segurança</h3>
+    <p class="muted">Os dados ficam neste celular. Faça uma cópia toda semana. “Importar” junta os dados de outro celular sem apagar nada.</p>
+    <button class="btn dk" id="exp">Exportar cópia</button>
+    <label class="btn alt" for="imp">Importar cópia</label><input type="file" id="imp" accept=".json,application/json" class="hidden">
+    <p class="muted" id="bkMsg"></p>
+  </div>
+  <div class="card">
+    <h3 class="h3">Demonstração</h3>
+    <p class="muted">Carrega cerca de 60 alunos de exemplo (nº 9001 em diante), com 3 anos de treinos, campeonatos, bolsas e mural, para mostrar os gráficos cheios. Os seus alunos de verdade não mudam.</p>
+    <button class="btn dk" id="exLoad">Carregar dados de exemplo</button>
+    <button class="btn alt" id="exDel">Apagar dados de exemplo</button>
+    <p class="muted" id="exMsg"></p>
+  </div>
+  <div class="card">
+    <h3 class="h3">Zerar o app</h3>
+    <p class="muted">Apaga alunos, presenças e aulas particulares deste celular.</p>
+    <button class="btn alt" id="wipe">Apagar todos os dados</button>
+  </div>
+  <p class="muted center">Ogawa Jiu-Jitsu · app versão 1.2</p>
+</section>
+
+<section id="v-print" class="hidden">
+  <div class="noprint">
+    <button class="btn alt sm" id="prBack">← Alunos</button>
+    <h2 class="h2 mt">Imprimir cartões</h2>
+    <div class="card"><label for="prDojo">Quais alunos</label><select id="prDojo"></select>
+    <label for="prDe">Do nº até o nº</label><div class="row"><input id="prDe" inputmode="numeric" placeholder="1"><input id="prAte" inputmode="numeric" placeholder="último" aria-label="até o número"></div>
+    <button class="btn" id="prGo">Montar folha A4</button><button class="btn dk" id="prPrint">Imprimir</button>
+    <p class="muted">Tamanho de cartão de crédito (85,6 × 54 mm), 10 por folha A4. Recorte na linha tracejada.</p></div>
+  </div>
+  <div class="sheet" id="sheet"></div>
+</section>
+</main>
+
+<div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="mTxt"><div class="mbox"><p id="mTxt"></p><div class="row"><button class="btn dk" id="mNo">Cancelar</button><button class="btn" id="mYes">Confirmar</button></div></div></div>
+
+<nav class="tabs" aria-label="Seções">
+  <button data-v="ler" aria-current="true">Ler</button><button data-v="alunos">Alunos</button><button data-v="tempo">Tempo</button><button data-v="painel">Painel</button><button data-v="mural">Mural</button><button data-v="config">Ajustes</button>
+</nav>
+
+<script src="qrcode.js"></script>
+<script src="jsQR.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
