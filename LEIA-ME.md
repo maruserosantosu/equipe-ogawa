@@ -27,6 +27,7 @@ Feito:
 - [x] Data de nascimento, com a idade calculada sozinha (v1.4)
 
 A fazer na versão 2 (dados na nuvem, Firebase):
+- [x] Projeto de teste ogawa-teste criado e ligado ao app (página /v2 com login e teste de conexão)
 - [ ] Login de cada professor e dados compartilhados entre os dojos
 - [ ] Separar cada academia (para poder oferecer a outras equipes no futuro)
 - [ ] Permissões: direção, professor e celular só de leitura

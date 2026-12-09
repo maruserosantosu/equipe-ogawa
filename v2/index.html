@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0B0D11">
+<title>Ogawa Jiu-Jitsu · versão 2 (teste)</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+  main{max-width:520px;margin:0 auto;padding:18px 16px 40px}
+  .tag{display:inline-block;background:#5A0F0B;color:#fff;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700}
+  #status{margin-top:12px}
+  .lg label{display:block;margin-top:10px}
+</style>
+</head>
+<body>
+<header class="top"><span class="belt" aria-hidden="true"></span><h1>OGAWA JIU-JITSU</h1></header>
+<main>
+  <span class="tag">Versão 2 · teste da nuvem</span>
+  <h2 class="h2" style="margin-top:12px">Entrar</h2>
+
+  <form class="card lg" id="fLogin">
+    <label for="email">E-mail</label><input id="email" type="email" autocomplete="username" required>
+    <label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password" required>
+    <button class="btn mt" type="submit" style="width:100%">Entrar</button>
+  </form>
+
+  <div class="card hidden" id="logado">
+    <div class="muted">Conectado como</div>
+    <h3 id="quem" style="margin:4px 0 12px"></h3>
+    <button class="btn" id="bTeste" style="width:100%">Testar a conexão com a nuvem</button>
+    <button class="btn alt mt" id="bSair" style="width:100%">Sair</button>
+  </div>
+
+  <div id="status"></div>
+  <p class="muted center" style="margin-top:24px">Esta página só testa o login e o banco de dados.<br>O app de verdade continua sendo a versão 1.4.</p>
+</main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, setDoc, getDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCyQ-emtkUh99eBbGF3e6t0zTE1j-oVUic",
+  authDomain: "ogawa-teste.firebaseapp.com",
+  projectId: "ogawa-teste",
+  storageBucket: "ogawa-teste.firebasestorage.app",
+  messagingSenderId: "1045374316426",
+  appId: "1:1045374316426:web:c4e991a923f2ae2fb16273"
+};
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const ACAD = "ogawa"; // cada academia terá o seu espaço separado
+
+const $ = s => document.querySelector(s);
+const msg = (t, ok) => { $('#status').innerHTML = `<div class="msg ${ok ? 'ok' : 'wa'}">${t}</div>`; };
+
+const ERROS = {
+  'auth/invalid-credential': 'E-mail ou senha errados.',
+  'auth/invalid-email': 'Esse e-mail não parece certo.',
+  'auth/user-not-found': 'Esse usuário não existe. Crie em Authentication → Users.',
+  'auth/wrong-password': 'Senha errada.',
+  'auth/too-many-requests': 'Muitas tentativas. Espere alguns minutos.',
+  'auth/network-request-failed': 'Sem internet ou conexão bloqueada.',
+  'auth/unauthorized-domain': 'Falta autorizar este endereço no Firebase (Authentication → Configurações → Domínios autorizados).',
+  'permission-denied': 'Login OK, mas as regras do banco ainda estão fechadas. Falta publicar as regras.'
+};
+const erro = e => ERROS[e.code] || ('Erro: ' + (e.code || e.message));
+
+onAuthStateChanged(auth, u => {
+  $('#fLogin').classList.toggle('hidden', !!u);
+  $('#logado').classList.toggle('hidden', !u);
+  if (u) $('#quem').textContent = u.email;
+});
+
+$('#fLogin').onsubmit = async e => {
+  e.preventDefault();
+  msg('Entrando…', true);
+  try { await signInWithEmailAndPassword(auth, $('#email').value.trim(), $('#senha').value); msg('Login feito!', true); }
+  catch (x) { msg(erro(x)); }
+};
+
+$('#bTeste').onclick = async () => {
+  msg('Testando…', true);
+  const t0 = performance.now();
+  try {
+    const ref = doc(db, 'academias', ACAD, 'testes', auth.currentUser.uid);
+    await setDoc(ref, { email: auth.currentUser.email, quando: serverTimestamp(), aparelho: navigator.userAgent.slice(0, 120) });
+    const r = await getDoc(ref);
+    const ms = Math.round(performance.now() - t0);
+    msg(r.exists() ? `Funcionou! Gravou e leu na nuvem (Tóquio) em ${ms} ms.` : 'Gravou, mas não conseguiu ler de volta.', r.exists());
+  } catch (x) { msg(erro(x)); }
+};
+
+$('#bSair').onclick = () => signOut(auth).then(() => msg('Você saiu.', true));
+</script>
+</body>
+</html>
