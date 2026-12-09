@@ -38,6 +38,11 @@ A fazer na versão 2 (dados na nuvem, Firebase):
 - [ ] Registro de quem mudou o quê
 - [ ] Campo "Nº do cartão", para usar cartões já impressos
 
+Depois da versão 2 (fase 3, ideia):
+- [ ] Página para o aluno e os pais acompanharem: presença, progresso do grau, comentário do professor
+- [ ] Recados entre a família e o professor (decidir antes quem responde e em quanto tempo)
+- [ ] Cartão das crianças de baixo custo: papel plastificado em porta-crachá ou chaveiro de resina
+
 Para testar ou decidir:
 - [ ] Testar no iPhone de verdade e com o cartão impresso
 - [ ] Testar os sinais na caixinha Bluetooth com música tocando
