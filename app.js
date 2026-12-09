@@ -138,8 +138,9 @@ function mostrar(a,titulo,novo){
   const n=desdeGrau(a),m=meta(a),falta=Math.max(0,m-n);
   $('#res').innerHTML=`<div class="res"><div class="hd ${novo?'ok':'wa'}">${novo?'✓':'!'} ${esc(titulo)}</div><div class="bd">
   <div class="muted">${esc(me.dojo)} · ${hm(Date.now())} · Nº ${esc(pad(a.num))}</div>
-  <h3 class="nm">${esc(a.nome)}</h3>${beltBar(a)}
-  <div>Faixa ${esc(a.faixa)} · ${esc(a.graus)} grau(s) · ${a.cat==='kids'?'Criança':'Adulto'}</div>
+  ${fotoHTML(a,'fotoG')}<h3 class="nm">${esc(a.nome)}</h3>
+  <div>${idTxt(a)}${a.cat==='kids'?'Criança':'Adulto'}${a.dojo!==me.dojo?' · <span class="pill wa">Visitante de '+esc(a.dojo)+'</span>':''}</div>${beltBar(a)}
+  <div>Faixa ${esc(a.faixa)} · ${esc(a.graus)} grau(s)</div>
   <div class="muted">Responsável: ${esc(a.prof)} · ${esc(a.dojo)}</div>
   <div class="prog"><i style="width:${Math.min(100,n*100/m)}%"></i></div>
   <div><b>${n} de ${m}</b> treinos para o próximo grau${falta?' · faltam '+falta:' · <span class="pill wa">Pronto para o grau</span>'}</div>
@@ -198,7 +199,7 @@ function renderLista(){
   opts($('#fDojo'),D.cfg.dojos,$('#fDojo').value,'Todos os dojos');
   const q=norm($('#busca').value),fd=$('#fDojo').value,qn=parseInt(q,10);
   const l=D.alunos.filter(a=>(!fd||a.dojo===fd)&&(!q||norm(a.nome).includes(q)||a.num===qn)).sort((x,y)=>x.nome.localeCompare(y.nome,'pt'));
-  $('#lista').innerHTML=l.length?l.map(a=>`<div class="li" data-id="${esc(a.id)}" tabindex="0" role="button"><span class="sw" style="background:${COR[a.faixa]||'#ccc'}"></span>
+  $('#lista').innerHTML=l.length?l.map(a=>`<div class="li" data-id="${esc(a.id)}" tabindex="0" role="button">${a.foto?`<img class="av" src="${a.foto}" alt="" style="border-color:${COR[a.faixa]||'#ccc'}">`:`<span class="sw" style="background:${COR[a.faixa]||'#ccc'}"></span>`}
   <div><div class="n">${esc(a.nome)}</div><div class="muted">Nº ${esc(pad(a.num))} · ${esc(a.dojo)}</div></div>
   <div class="r">${desdeGrau(a)}/${meta(a)}<br>${pronto(a)?'<span class="pill wa">Grau</span>':sumido(a)?'<span class="pill wa">Sumido</span>':''}</div></div>`).join('')
   :`<p class="muted" style="padding:10px 4px">${D.alunos.length?'Nenhum aluno encontrado.':'Nenhum aluno ainda. Toque em “+ Novo aluno”.'}</p>`;
@@ -206,11 +207,26 @@ function renderLista(){
 }
 $('#busca').oninput=renderLista;$('#fDojo').onchange=renderLista;
 
-let editId=null;
+let editId=null,fotoNova=undefined;
+/* Foto: recorta 4:5 no centro, reduz para 300x375 e salva como JPEG leve (sem GPS/EXIF) */
+function reduzirFoto(file){return new Promise((ok,er)=>{const img=new Image(),url=URL.createObjectURL(file);
+  img.onload=()=>{try{const W=300,H=375,r=W/H;let sw=img.naturalWidth,sh=img.naturalHeight,sx=0,sy=0;
+    if(sw/sh>r){const nw=sh*r;sx=(sw-nw)/2;sw=nw}else{const nh=sw/r;sy=Math.max(0,(sh-nh)*0.25);sh=nh}
+    const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(img,sx,sy,sw,sh,0,0,W,H);
+    let q=0.72,d=c.toDataURL('image/jpeg',q);while(d.length>40000&&q>0.4){q-=0.08;d=c.toDataURL('image/jpeg',q)}
+    URL.revokeObjectURL(url);ok(d)}catch(e){er(e)}};
+  img.onerror=()=>{URL.revokeObjectURL(url);er(new Error('img'))};img.src=url})}
+function fotoPrev(d){$('#nFotoPrev').innerHTML=d?`<img src="${d}" alt="Foto do aluno">`:'Sem foto';$('#nFotoDel').classList.toggle('hidden',!d)}
+$('#nFoto').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{fotoNova=await reduzirFoto(f);fotoPrev(fotoNova);toast('Foto pronta: '+Math.round(fotoNova.length*0.75/1024)+' KB')}catch(x){toast('Não consegui ler essa foto. Tente outra.',true)}e.target.value=''};
+$('#nFotoDel').onclick=()=>{fotoNova=null;fotoPrev(null)};
+function idade(a){if(!a.nasc)return null;const n=new Date(a.nasc),h=new Date();let i=h.getFullYear()-n.getFullYear();if(h.getMonth()<n.getMonth()||(h.getMonth()===n.getMonth()&&h.getDate()<n.getDate()))i--;return i>=0&&i<120?i:null}
+function idTxt(a){const i=idade(a);return i===null?'':i+' anos · '}
+function fotoHTML(a,cls){return a.foto?`<img class="${cls}" src="${a.foto}" alt="Foto de ${esc(a.nome)}">`:''}
 function formNovo(a){
   editId=a?a.id:null;$('#novoT').textContent=a?'Editar aluno':'Novo aluno';
   opts($('#nDojo'),D.cfg.dojos,a?a.dojo:me.dojo);
   $('#nCat').value=a?a.cat:'kids';opts($('#nFaixa'),FAIXAS[$('#nCat').value],a?a.faixa:'Branca');
+  fotoNova=undefined;fotoPrev(a&&a.foto);$('#nNasc').value=a&&a.nasc?isoDay(a.nasc):'';
   $('#nNome').value=a?a.nome:'';$('#nGraus').value=a?a.graus:0;$('#nPag').value=a?a.pag:'dia';$('#nProf').value=a?a.prof:me.nome;$('#nCont').value=a?a.cont||'':'';
   $('#nFaixaDesde').value=isoDay(a&&a.faixaDesde?a.faixaDesde:Date.now());
   $('#nBDe').value=a&&a.bolsaDesde?isoDay(a.bolsaDesde):isoDay(Date.now());$('#nBAte').value=a&&a.bolsaAte?isoDay(a.bolsaAte):'';$('#nBMot').value=a?a.bolsaMotivo||'':'';
@@ -229,6 +245,7 @@ $('#fNovo').onsubmit=e=>{
   const fd=$('#nFaixaDesde').value?new Date($('#nFaixaDesde').value+'T12:00').getTime():Date.now();
   const day=v=>v?new Date(v+'T12:00').getTime():0;
   const a={...base,nome,cat:$('#nCat').value,faixa:$('#nFaixa').value,graus:+$('#nGraus').value,pag:$('#nPag').value,dojo:$('#nDojo').value,prof:$('#nProf').value.trim(),cont:$('#nCont').value.trim(),faixaDesde:fd,upd:Date.now()};
+  a.nasc=day($('#nNasc').value)||0;if(fotoNova!==undefined){if(fotoNova)a.foto=fotoNova;else delete a.foto}
   if(a.pag==='bolsa'){a.bolsaDesde=day($('#nBDe').value)||Date.now();a.bolsaAte=day($('#nBAte').value);a.bolsaMotivo=$('#nBMot').value.trim()}
   const i=D.alunos.findIndex(x=>x.id===a.id);if(i>=0)D.alunos[i]=a;else D.alunos.push(a);
   if(save())abrir(a.id,editId?'Dados atualizados.':'Cadastro salvo. O cartão está pronto abaixo.');
@@ -271,7 +288,7 @@ function abrir(id,aviso){
   const v=$('#v-aluno');
   v.innerHTML=`<button class="btn alt sm" id="back">← Voltar</button>
   ${aviso?`<div class="msg ok mt">${esc(aviso)}</div>`:''}
-  <div class="card mt"><div class="muted">Nº ${esc(pad(a.num))} · ${a.cat==='kids'?'Criança':'Adulto'}</div><h2 style="font-size:28px;margin:4px 0">${esc(a.nome)}</h2>${beltBar(a)}
+  <div class="card mt">${fotoHTML(a,'fotoG')}<div class="muted">Nº ${esc(pad(a.num))} · ${idTxt(a)}${a.cat==='kids'?'Criança':'Adulto'}</div><h2 style="font-size:28px;margin:4px 0">${esc(a.nome)}</h2>${beltBar(a)}
   <div>Faixa ${esc(a.faixa)} · ${esc(a.graus)} grau(s)${a.faixaDesde?' · nesta faixa desde '+dmy(a.faixaDesde):''}</div>
   <div class="muted">Responsável: ${esc(a.prof)} · ${esc(a.dojo)}${a.cont&&me.papel!=='outro'?' · '+esc(a.cont):''}</div>
   <div class="prog"><i style="width:${Math.min(100,n*100/m)}%"></i></div><div><b>${n} de ${m}</b> treinos desde o último grau</div>

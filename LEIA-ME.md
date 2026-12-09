@@ -1,4 +1,4 @@
-# Ogawa Jiu-Jitsu: app de presença (versão 1.3)
+# Ogawa Jiu-Jitsu: app de presença (versão 1.4)
 
 App web para celular, com tema preto. A câmera fica ao vivo e lê o QR do cartão do aluno. Tem cronômetro de aula e de rola com sino. Funciona sem internet depois de instalado.
 
@@ -18,6 +18,38 @@ index.html · style.css · app.js · qrcode.js · jsQR.js · sw.js · manifest.w
 - **iPhone:** abra no **Safari** → Compartilhar → **Adicionar à Tela de Início**.
 - **Android:** abra no **Chrome** → menu ⋮ → **Instalar app**.
 - Na primeira leitura, permita a câmera.
+
+## Lista de ideias (para não esquecer)
+
+Feito:
+- [x] Sinais diferentes de começo e fim do round, para quem não enxerga (v1.3)
+- [x] Foto do aluno, reduzida para cerca de 25 KB (v1.4)
+- [x] Data de nascimento, com a idade calculada sozinha (v1.4)
+
+A fazer na versão 2 (dados na nuvem, Firebase):
+- [ ] Login de cada professor e dados compartilhados entre os dojos
+- [ ] Separar cada academia (para poder oferecer a outras equipes no futuro)
+- [ ] Permissões: direção, professor e celular só de leitura
+- [ ] Funcionar sem internet e enviar depois
+- [ ] Importar a cópia (backup) da versão 1
+- [ ] Presença sem cartão (buscar pelo nome ou pela foto)
+- [ ] Histórico de graduações (data de cada grau e quem deu)
+- [ ] Registro de quem mudou o quê
+- [ ] Campo "Nº do cartão", para usar cartões já impressos
+
+Para testar ou decidir:
+- [ ] Testar no iPhone de verdade e com o cartão impresso
+- [ ] Testar os sinais na caixinha Bluetooth com música tocando
+- [ ] Conversar com o Gustavo sobre quem é dono do app
+- [ ] Ver a regra de trabalho extra (副業) da Meidou
+
+## Novidades da versão 1.4
+
+- Foto do aluno (cabeça e ombros). O app corta, reduz para 300×375 pixels e guarda uns 25 KB. A localização (GPS) da foto original é apagada.
+- A foto aparece grande quando o cartão é lido, na ficha do aluno e pequena na lista.
+- Data de nascimento: a idade aparece sozinha.
+- Quando o aluno é de outro dojo, aparece "Visitante de …".
+- Aviso: nesta versão as fotos ficam só no celular (cabem umas 100 a 150).
 
 ## Novidades da versão 1.3
 

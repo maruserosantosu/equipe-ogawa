@@ -62,7 +62,12 @@
 <section id="v-novo" class="hidden">
   <h2 class="h2" id="novoT">Novo aluno</h2>
   <form class="card" id="fNovo" autocomplete="off">
+    <div class="fotoBox"><div id="nFotoPrev" class="fotoPrev">Sem foto</div>
+      <div><label class="btn alt sm" for="nFoto">📷 Tirar ou escolher foto</label><input id="nFoto" type="file" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden">
+      <button type="button" class="btn alt sm hidden" id="nFotoDel">Remover foto</button>
+      <p class="muted" style="font-size:13px;margin:6px 0 0">Cabeça e ombros. O app reduz a foto para ficar leve (uns 25 KB).</p></div></div>
     <label for="nNome">Nome</label><input id="nNome" required>
+    <label for="nNasc">Data de nascimento</label><input id="nNasc" type="date">
     <div class="row"><div><label for="nCat">Categoria</label><select id="nCat"><option value="kids">Criança</option><option value="adulto">Adulto</option></select></div>
     <div><label for="nFaixa">Faixa</label><select id="nFaixa"></select></div></div>
     <div class="row"><div><label for="nGraus">Graus</label><select id="nGraus"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select></div>
@@ -212,7 +217,7 @@
     <p class="muted">Apaga alunos, presenças e aulas particulares deste celular.</p>
     <button class="btn alt" id="wipe">Apagar todos os dados</button>
   </div>
-  <p class="muted center">Ogawa Jiu-Jitsu · app versão 1.3</p>
+  <p class="muted center">Ogawa Jiu-Jitsu · app versão 1.4</p>
 </section>
 
 <section id="v-print" class="hidden">
