@@ -103,7 +103,15 @@ function bell(n){ /* sino: parciais de sino com decaimento longo */
   if(!ac)return;n=n||1;const base=620,parts=[[0.5,.35,3.2],[1,1,2.6],[1.19,.55,2.0],[1.56,.45,1.6],[2,.5,1.3],[2.51,.3,1.0],[2.66,.25,.9],[3.01,.2,.7],[4.1,.12,.5]];
   for(let k=0;k<n;k++){const t0=ac.currentTime+0.02+k*0.75;parts.forEach(([r,v,d])=>tone(base*r,t0,d,v*0.45))}
 }
-function ding(){if(!ac)return;const t0=ac.currentTime+0.02;tone(1320,t0,.35,.5);tone(1760,t0+.18,.35,.4)}
+/* Sinal de COMEÇO: 3 bipes curtos e agudos, subindo (tipo apito) */
+function sinalInicio(){if(!ac)return;const t0=ac.currentTime+0.02;[0,.28,.56].forEach((d,i)=>{tone(1050+i*220,t0+d,.2,.9,'square');tone(2100+i*440,t0+d,.2,.35,'sine')})}
+/* Sinal de FIM: buzina longa e grave + sino (bem diferente do começo) */
+function sinalFim(){if(!ac)return;const t0=ac.currentTime+0.02;tone(220,t0,1.3,.9,'sawtooth');tone(277,t0,1.3,.6,'sawtooth');tone(220,t0+1.5,1.0,.9,'sawtooth');tone(277,t0+1.5,1.0,.6,'sawtooth');setTimeout(()=>bell(2),2600)}
+/* Aviso visual em tela cheia (para quem não ouve) */
+function flash(tipo){let el=document.getElementById('flashSinal');if(!el){el=document.createElement('div');el.id='flashSinal';document.body.appendChild(el)}
+  el.className='';void el.offsetWidth;el.textContent=tipo==='ini'?'COMEÇA!':'ACABOU!';el.className='fs-'+tipo;el.onclick=()=>{el.className=''};
+  clearTimeout(el._t);el._t=setTimeout(()=>{el.className=''},3500)}
+function ding(){if(!ac)return;const t0=ac.currentTime+0.02;/* aviso 30 s: dois toques duplos, fortes */[0,.6].forEach(d=>{tone(1320,t0+d,.3,.85,'triangle');tone(1760,t0+d+.15,.35,.8,'triangle')})}
 function beep(ok){try{if(ac){const t0=ac.currentTime+0.01;ok?tone(1250,t0,.18,.6,'sine'):(tone(330,t0,.25,.6,'square'),tone(260,t0+.28,.3,.6,'square'))}}catch(e){}
   try{navigator.vibrate&&navigator.vibrate(ok?120:[80,60,80])}catch(e){}}
 
@@ -332,13 +340,15 @@ function tReset(){clearInterval(tm.int);if(tm.run)awake(false);tm={run:false,end
   tm.left=TC.modo==='aula'?(fases()[0]?fases()[0].ms:0):TC.round*60000;tRender()}
 function tStart(){
   unlockAudio();
-  if(tm.run){tm.left=tm.end-Date.now();tm.run=false;clearInterval(tm.int);awake(false);tRender();return} // pausar
+  if(tm.run){tm.left=tm.end-Date.now();tm.run=false;tm.paus=true;clearInterval(tm.int);awake(false);tRender();return} // pausar
   if(TC.modo==='aula'&&tm.fase==='fim'){tReset()}
   if(TC.modo==='rola'&&(tm.fase==='descanso')){tm.round++;tm.left=TC.round*60000;tm.fase='luta'}
   if(TC.modo==='aula'&&!fases().length){toast('Coloque o tempo de pelo menos uma etapa.',true);return}
+  const novo=tm.fase==='pronto'||(TC.modo==='rola'&&tm.fase==='luta'&&tm.left===TC.round*60000&&!tm.paus);
   if(tm.fase==='pronto')tm.fase=TC.modo==='aula'?'etapa':'luta';
   if(!(tm.left>0))tm.left=TC.modo==='aula'?fases()[tm.idx].ms:TC.round*60000;
-  tm.end=Date.now()+tm.left;tm.run=true;tm.warned=tm.left<=30000;clearInterval(tm.int);tm.int=setInterval(tick,200);awake(true);tRender();
+  if(novo){setTimeout(sinalInicio,60);flash('ini')}
+  tm.end=Date.now()+tm.left;tm.run=true;tm.paus=false;tm.warned=tm.left<=30000;clearInterval(tm.int);tm.int=setInterval(tick,200);awake(true);tRender();
 }
 function tick(){
   if(!tm.run){if(tm.fase==='descanso')tRender();return}
@@ -348,9 +358,9 @@ function tick(){
     if(TC.modo==='aula'){
       const f=fases();
       if(tm.idx<f.length-1){tm.idx++;tm.left=f[tm.idx].ms;tm.end=Date.now()+tm.left;tm.warned=false;bell(2)}
-      else{tm.run=false;tm.fase='fim';tm.left=0;clearInterval(tm.int);awake(false);bell(4)}
+      else{tm.run=false;tm.fase='fim';tm.left=0;clearInterval(tm.int);awake(false);sinalFim();flash('fim')}
     }else{
-      tm.run=false;tm.fase='descanso';tm.left=0;tm.restStart=Date.now();bell(3);awake(false);
+      tm.run=false;tm.fase='descanso';tm.left=0;tm.restStart=Date.now();sinalFim();flash('fim');awake(false);
       clearInterval(tm.int);tm.int=setInterval(tick,500);
     }
     try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}
@@ -389,7 +399,7 @@ $('#mAula').onclick=()=>{if(TC.modo==='aula')return;const go=()=>{TC.modo='aula'
 $('#mRola').onclick=()=>{if(TC.modo==='rola')return;const go=()=>{TC.modo='rola';saveT();tReset()};tm.run?ask('Parar o cronômetro e trocar para Rola?',go):go()};
 document.querySelectorAll('#tCfgRola .stepper button').forEach(b=>b.onclick=()=>{TC.round=Math.max(1,Math.min(15,TC.round+(+b.dataset.r)));saveT();if(!tm.run)tReset()});
 $('#tAviso').onchange=()=>{TC.aviso=$('#tAviso').checked;saveT()};
-$('#tTest').onclick=()=>{unlockAudio();setTimeout(()=>bell(2),50)};
+$('#tTest').onclick=()=>{unlockAudio();setTimeout(()=>{sinalInicio();flash('ini')},50);setTimeout(()=>{sinalFim();flash('fim')},2200)};
 
 /* ---------- Impressão de cartões ---------- */
 $('#toPrint').onclick=()=>nav('print');$('#prBack').onclick=()=>nav('alunos');
