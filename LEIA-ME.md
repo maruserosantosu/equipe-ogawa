@@ -28,6 +28,8 @@ Feito:
 
 A fazer na versão 2 (dados na nuvem, Firebase):
 - [x] Projeto de teste ogawa-teste criado e ligado ao app (página /v2 com login e teste de conexão)
+- [x] Teste de conexão funcionou no iPhone (gravou e leu em Tóquio) em 10/12/2026
+- [ ] Alunos na nuvem: cadastrar num celular e ver em outro
 - [ ] Login de cada professor e dados compartilhados entre os dojos
 - [ ] Separar cada academia (para poder oferecer a outras equipes no futuro)
 - [ ] Permissões: direção, professor e celular só de leitura
@@ -42,6 +44,15 @@ Depois da versão 2 (fase 3, ideia):
 - [ ] Página para o aluno e os pais acompanharem: presença, progresso do grau, comentário do professor
 - [ ] Recados entre a família e o professor (decidir antes quem responde e em quanto tempo)
 - [ ] Cartão das crianças de baixo custo: papel plastificado em porta-crachá ou chaveiro de resina
+
+Projeto oficial (antes do primeiro aluno de verdade):
+- [ ] Confirmar com o Gustavo quem cuida da parte administrativa (provavelmente a Cris, mãe dele)
+- [ ] Criar o Gmail da academia: senha com a Cris, recuperação no celular dela
+- [ ] Criar o projeto Firebase oficial: Cris (conta da academia) e Maru como Proprietários; Maru faz o suporte técnico
+- [ ] O código continua no GitHub do Maru; os dados ficam no projeto da equipe
+- [ ] Ficha de matrícula com autorização dos pais para dados e foto
+- [ ] Travar a chave do Firebase para funcionar só no site do app
+- [ ] Fazer um PDF explicativo para a Cris com todos esses pontos
 
 Para testar ou decidir:
 - [ ] Testar no iPhone de verdade e com o cartão impresso
