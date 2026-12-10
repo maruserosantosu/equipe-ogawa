@@ -177,7 +177,7 @@ function mostrar(a,titulo,novo){
   $('#res').innerHTML=`<div class="res"><div class="hd ${novo?'ok':'wa'}">${novo?'✓':'!'} ${esc(titulo)}</div><div class="bd">
   <div class="muted">${esc(me.dojo)} · ${hm(Date.now())} · Nº ${esc(pad(a.num))}</div>
   ${fotoHTML(a,'fotoG')}${diasNiver(a)===0?`<div class="niver">🎂 Hoje é aniversário! ${idade(a)} anos</div>`:''}<h3 class="nm">${esc(a.nome)}</h3>
-  <div>${idTxt(a)}${a.cat==='kids'?'Criança':'Adulto'}${a.dojo!==me.dojo?' · <span class="pill wa">Visitante de '+esc(a.dojo)+'</span>':''}</div>${beltBar(a)}
+  <div>${idTxt(a)}${a.cat==='kids'?'Criança':'Adulto'}${a.dojo!==me.dojo?' · <span class="pill wa">Visitante de '+esc(a.dojo)+'</span>':''}</div>${beltBar(a)}${cuidHTML(a)}
   <div>Faixa ${esc(a.faixa)} · ${esc(a.graus)} grau(s)</div>
   <div class="muted">Responsável: ${esc(a.prof)} · ${esc(a.dojo)}</div>
   <div class="prog"><i style="width:${Math.min(100,n*100/m)}%"></i></div>
@@ -191,7 +191,7 @@ function renderAgora(){
   const k=al.filter(x=>x.a.cat==='kids').length;
   $('#agora').innerHTML=`<h3 class="h3">Na aula agora${s.tipo!=='aula'?' · '+esc(s.evento):''}</h3>
   <div class="cnt"><span><b>${al.length}</b> total</span><span><b>${k}</b> crianças</span><span><b>${al.length-k}</b> adultos</span></div>
-  ${al.length?al.map(({c,a})=>`<div class="li" data-id="${esc(a.id)}" role="button" tabindex="0"><span class="sw" style="background:${COR[a.faixa]}"></span><div><div class="n">${esc(a.nome)}</div><div class="muted">${esc(a.faixa)} · ${esc(a.dojo)}</div></div><div class="r">${hm(c.ts)}</div></div>`).join(''):'<p class="muted">Ninguém registrado ainda nesta aula.</p>'}`;
+  ${al.length?al.map(({c,a})=>`<div class="li" data-id="${esc(a.id)}" role="button" tabindex="0"><span class="sw" style="background:${COR[a.faixa]}"></span><div><div class="n">${a.cuidado?'⚠️ ':''}${esc(a.nome)}</div><div class="muted">${esc(a.faixa)} · ${esc(a.dojo)}${a.cuidado?' · atenção no treino':''}</div></div><div class="r">${hm(c.ts)}</div></div>`).join(''):'<p class="muted">Ninguém registrado ainda nesta aula.</p>'}`;
   document.querySelectorAll('#agora .li').forEach(el=>el.onclick=()=>abrir(el.dataset.id));
 }
 function lerTexto(t){const m=/(?:EQ-|#a)(\d+)\s*$/.exec(String(t||'').trim());return m?parseInt(m[1],10):null}
@@ -237,7 +237,7 @@ let VISTA='nome';try{VISTA=localStorage.getItem('eo_vista')||'nome'}catch(e){}
 const ORDEM_FX=[...FAIXAS.kids.map(f=>'kids|'+f),...FAIXAS.adulto.map(f=>'adulto|'+f)];
 function liHTML(a){return `<div class="li" data-id="${esc(a.id)}" tabindex="0" role="button">${a.foto?`<img class="av" src="${a.foto}" alt="" style="border-color:${COR[a.faixa]||'#ccc'}">`:`<span class="sw" style="background:${COR[a.faixa]||'#ccc'}"></span>`}
   <div><div class="n">${esc(a.nome)}</div><div class="muted">Nº ${esc(pad(a.num))} · ${VISTA==='dojo'?esc(a.faixa)+(a.graus?' · '+a.graus+' grau(s)':''):esc(a.dojo)}</div></div>
-  <div class="r">${desdeGrau(a)}/${meta(a)}<br>${diasNiver(a)===0?'<span class="pill">🎂 Hoje</span> ':''}${pronto(a)?'<span class="pill wa">Grau</span>':sumido(a)?'<span class="pill wa">Sumido</span>':''}</div></div>`}
+  <div class="r">${desdeGrau(a)}/${meta(a)}<br>${a.cuidado?'<span class="pill wa" title="Atenção no treino">⚠️</span> ':''}${diasNiver(a)===0?'<span class="pill">🎂 Hoje</span> ':''}${pronto(a)?'<span class="pill wa">Grau</span>':sumido(a)?'<span class="pill wa">Sumido</span>':''}</div></div>`}
 function grupoHTML(tit,cor,l){return `<div class="grp"><div class="grpT">${cor?`<span class="sw" style="background:${cor}"></span>`:''}<b>${tit}</b><span class="muted">${l.length}</span></div>${l.map(liHTML).join('')}</div>`}
 function passos(){const p1=D.cfg.dojos.length>0,p2=!!(me.nome&&me.dojo),p3=D.alunos.some(a=>!a.ex);
   if(p1&&p2&&p3){$('#passos').innerHTML='';return}
@@ -280,6 +280,7 @@ function idade(a){if(!a.nasc)return null;const n=new Date(a.nasc),h=new Date();l
 /* dias até o próximo aniversário (0 = hoje); null sem data */
 function diasNiver(a){if(!a.nasc)return null;const n=new Date(a.nasc),h=new Date();const hoje=new Date(h.getFullYear(),h.getMonth(),h.getDate());
   let p=new Date(h.getFullYear(),n.getMonth(),n.getDate());if(p<hoje)p=new Date(h.getFullYear()+1,n.getMonth(),n.getDate());return Math.round((p-hoje)/DAY)}
+function cuidHTML(a){return a.cuidado?`<div class="cuid"><b>⚠️ Atenção no treino</b><div>${esc(a.cuidado)}</div></div>`:''}
 function idTxt(a){const i=idade(a);return i===null?'':i+' anos · '}
 function fotoHTML(a,cls){return a.foto?`<img class="${cls}" src="${a.foto}" alt="Foto de ${esc(a.nome)}">`:''}
 function formNovo(a){
@@ -287,7 +288,7 @@ function formNovo(a){
   opts($('#nDojo'),D.cfg.dojos,a?a.dojo:me.dojo);
   $('#nCat').value=a?a.cat:'kids';opts($('#nFaixa'),FAIXAS[$('#nCat').value],a?a.faixa:'Branca');
   fotoNova=undefined;fotoPrev(a&&a.foto);$('#nNasc').value=a&&a.nasc?isoDay(a.nasc):'';
-  $('#nNome').value=a?a.nome:'';$('#nGraus').value=a?a.graus:0;$('#nPag').value=a?a.pag:'dia';$('#nProf').value=a?a.prof:me.nome;$('#nCont').value=a?a.cont||'':'';$('#nEmNome').value=a?a.emNome||'':'';$('#nEmTel').value=a?a.emTel||'':'';
+  $('#nNome').value=a?a.nome:'';$('#nGraus').value=a?a.graus:0;$('#nPag').value=a?a.pag:'dia';$('#nProf').value=a?a.prof:me.nome;$('#nCont').value=a?a.cont||'':'';$('#nEmNome').value=a?a.emNome||'':'';$('#nEmTel').value=a?a.emTel||'':'';$('#nCuidOk').checked=!!(a&&a.cuidadoOk);$('#nCuid').value=a?a.cuidado||'':'';$('#nCuid').disabled=!$('#nCuidOk').checked;
   $('#nFaixaDesde').value=isoDay(a&&a.faixaDesde?a.faixaDesde:Date.now());
   $('#nBDe').value=a&&a.bolsaDesde?isoDay(a.bolsaDesde):isoDay(Date.now());$('#nBAte').value=a&&a.bolsaAte?isoDay(a.bolsaAte):'';$('#nBMot').value=a?a.bolsaMotivo||'':'';
   $('#bolsaBox').classList.toggle('hidden',$('#nPag').value!=='bolsa');
@@ -300,6 +301,7 @@ function catTxt(){const n=$('#nNasc').value;let t='Categoria: '+($('#nCat').valu
 $('#nCat').onchange=()=>{opts($('#nFaixa'),FAIXAS[$('#nCat').value],'Branca');catTxt()};
 /* Categoria automática: até 15 anos = Criança, 16 ou mais = Adulto (pode mudar em "Mais detalhes") */
 $('#nNasc').onchange=()=>{const n=$('#nNasc').value;if(n){const i=idade({nasc:new Date(n+'T12:00').getTime()});if(i!==null){const c=i<16?'kids':'adulto';if($('#nCat').value!==c){const fx=$('#nFaixa').value;$('#nCat').value=c;opts($('#nFaixa'),FAIXAS[c],FAIXAS[c].includes(fx)?fx:'Branca')}}}catTxt()};
+$('#nCuidOk').onchange=()=>{$('#nCuid').disabled=!$('#nCuidOk').checked;if(!$('#nCuidOk').checked&&$('#nCuid').value.trim())toast('Sem autorização, os cuidados não serão salvos.',true)};
 $('#nPag').onchange=()=>$('#bolsaBox').classList.toggle('hidden',$('#nPag').value!=='bolsa');
 $('#novoBtn').onclick=()=>{if(!D.cfg.dojos.length){nav('config');toast('Primeiro passo: cadastre os dojos da equipe.',true);return}formNovo(null)};
 $('#cancelNovo').onclick=()=>editId?abrir(editId):nav('alunos');
@@ -310,7 +312,7 @@ $('#fNovo').onsubmit=e=>{
   const fd=$('#nFaixaDesde').value?new Date($('#nFaixaDesde').value+'T12:00').getTime():Date.now();
   const day=v=>v?new Date(v+'T12:00').getTime():0;
   const a={...base,nome,cat:$('#nCat').value,faixa:$('#nFaixa').value,graus:+$('#nGraus').value,pag:$('#nPag').value,dojo:$('#nDojo').value,prof:$('#nProf').value.trim()||me.nome||'',cont:$('#nCont').value.trim(),faixaDesde:fd,upd:Date.now()};
-  a.nasc=day($('#nNasc').value)||0;a.emNome=$('#nEmNome').value.trim();a.emTel=$('#nEmTel').value.trim();if(fotoNova!==undefined){if(fotoNova)a.foto=fotoNova;else delete a.foto}
+  a.nasc=day($('#nNasc').value)||0;a.emNome=$('#nEmNome').value.trim();a.emTel=$('#nEmTel').value.trim();{const cu=$('#nCuid').value.trim();if($('#nCuidOk').checked&&cu){a.cuidado=cu;a.cuidadoOk=(base.cuidadoOk&&base.cuidado)?base.cuidadoOk:Date.now()}else{delete a.cuidado;delete a.cuidadoOk}}if(fotoNova!==undefined){if(fotoNova)a.foto=fotoNova;else delete a.foto}
   if(a.pag==='bolsa'){a.bolsaDesde=day($('#nBDe').value)||Date.now();a.bolsaAte=day($('#nBAte').value);a.bolsaMotivo=$('#nBMot').value.trim()}
   const i=D.alunos.findIndex(x=>x.id===a.id);if(i>=0)D.alunos[i]=a;else D.alunos.push(a);
   if(save())abrir(a.id,editId?'Dados atualizados.':'Cadastro salvo. O cartão está pronto abaixo.');
@@ -353,7 +355,7 @@ function abrir(id,aviso){
   const v=$('#v-aluno');
   v.innerHTML=`<button class="btn alt sm" id="back">← Voltar</button>
   ${aviso?`<div class="msg ok mt">${esc(aviso)}</div>`:''}
-  <div class="card mt">${fotoHTML(a,'fotoG')}<div class="muted">Nº ${esc(pad(a.num))} · ${idTxt(a)}${a.cat==='kids'?'Criança':'Adulto'}</div><h2 style="font-size:28px;margin:4px 0">${esc(a.nome)}</h2>${(()=>{const dn=diasNiver(a);return dn===0?'<div class="niver">🎂 Hoje é aniversário! '+idade(a)+' anos</div>':a.nasc?'<div class="muted">Aniversário: '+new Date(a.nasc).getDate()+'/'+(new Date(a.nasc).getMonth()+1)+(dn<=7?' · em '+dn+' dia(s)':'')+'</div>':''})()}${beltBar(a)}
+  <div class="card mt">${fotoHTML(a,'fotoG')}<div class="muted">Nº ${esc(pad(a.num))} · ${idTxt(a)}${a.cat==='kids'?'Criança':'Adulto'}</div><h2 style="font-size:28px;margin:4px 0">${esc(a.nome)}</h2>${cuidHTML(a)}${(()=>{const dn=diasNiver(a);return dn===0?'<div class="niver">🎂 Hoje é aniversário! '+idade(a)+' anos</div>':a.nasc?'<div class="muted">Aniversário: '+new Date(a.nasc).getDate()+'/'+(new Date(a.nasc).getMonth()+1)+(dn<=7?' · em '+dn+' dia(s)':'')+'</div>':''})()}${beltBar(a)}
   <div>Faixa ${esc(a.faixa)} · ${esc(a.graus)} grau(s)${a.faixaDesde?' · nesta faixa desde '+dmy(a.faixaDesde):''}</div>
   <div class="muted">Responsável: ${esc(a.prof)} · ${esc(a.dojo)}${a.cont&&me.papel!=='outro'?' · '+esc(a.cont):''}</div>
   <div class="prog"><i style="width:${Math.min(100,n*100/m)}%"></i></div><div><b>${n} de ${m}</b> treinos desde o último grau</div>

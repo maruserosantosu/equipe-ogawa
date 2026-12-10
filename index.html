@@ -78,6 +78,10 @@
     <div class="sub emg"><b>🚨 Contato de emergência</b>
       <label for="nEmNome">Nome e parentesco</label><input id="nEmNome" placeholder="Ex.: Maria (mãe)" autocomplete="off">
       <label for="nEmTel">Telefone de emergência</label><input id="nEmTel" inputmode="tel" autocomplete="off"></div>
+    <div class="sub cuidBox"><b>⚠️ Cuidados no treino (opcional)</b>
+      <p class="muted" style="font-size:14px;margin:4px 0">Escreva o que o professor precisa <b>fazer</b>, combinado com os pais. Ex.: “Tem asma: bombinha na mochila, deixar descansar se tossir.” ou “Sensível a barulho alto: avisar antes do sinal, prefere o mesmo parceiro.”</p>
+      <label class="tog"><input type="checkbox" id="nCuidOk"> Os pais (ou o aluno adulto) autorizaram registrar isto</label>
+      <textarea id="nCuid" rows="3" placeholder="Só o necessário para o treino" disabled></textarea></div>
     <details class="mais"><summary>Mais detalhes (pagamento, professor, categoria)</summary>
       <div class="row"><div><label for="nCat">Categoria</label><select id="nCat"><option value="kids">Criança</option><option value="adulto">Adulto</option></select></div>
       <div><label for="nPag">Pagamento</label><select id="nPag"><option value="dia">Em dia</option><option value="pend">Pendente</option><option value="bolsa">Bolsista</option></select></div></div>
@@ -239,7 +243,7 @@
     <p class="muted">Apaga alunos, presenças e aulas particulares deste celular.</p>
     <button class="btn alt" id="wipe">Apagar todos os dados</button>
   </div>
-  <p class="muted center">Ogawa Jiu-Jitsu · app versão 1.8</p>
+  <p class="muted center">Ogawa Jiu-Jitsu · app versão 1.9</p>
 </section>
 
 <section id="v-print" class="hidden">

@@ -1,4 +1,4 @@
-# Ogawa Jiu-Jitsu: app de presença (versão 1.8)
+# Ogawa Jiu-Jitsu: app de presença (versão 1.9)
 
 App web para celular, com tema preto. A câmera fica ao vivo e lê o QR do cartão do aluno. Tem cronômetro de aula e de rola com sino. Funciona sem internet depois de instalado.
 
@@ -30,7 +30,8 @@ Feito:
 - [x] Lista de alunos por Nome, por Faixa (mais novos primeiro) e por Dojo (v1.7)
 - [x] Cadastro mais simples: primeiros passos, dojos em etiquetas, categoria automática pela idade (v1.7)
 - [x] Aviso de aniversário e contato de emergência (v1.8)
-- [ ] Ideia: campo opcional de saúde (alergia, asma) para emergências — decidir com a direção
+- [x] Cuidados no treino (opcional, só com autorização dos pais) (v1.9)
+- [ ] Na versão 2: só professores com login veem os cuidados; incluir o campo de autorização na ficha de matrícula
 - [ ] Completar a lista de dojos da equipe (hoje: Handa, Toyohashi, Shizuoka)
 - [ ] Testar os sons no tatame com a caixinha e escolher os definitivos
 
@@ -67,6 +68,13 @@ Para testar ou decidir:
 - [ ] Testar os sinais na caixinha Bluetooth com música tocando
 - [ ] Conversar com o Gustavo sobre quem é dono do app
 - [ ] Ver a regra de trabalho extra (副業) da Meidou
+
+## Novidades da versão 1.9
+
+- Cuidados no treino (opcional): o que o professor precisa fazer com o aluno, combinado com os pais. Exemplos: asma, sensibilidade a barulho, atenção extra.
+- Só é salvo se marcar "Os pais (ou o aluno adulto) autorizaram". O app guarda a data da autorização.
+- Aparece em destaque amarelo na leitura do cartão e na ficha, com ⚠️ na lista de alunos e em "Na aula agora".
+- A ideia é escrever a orientação prática, não o diagnóstico.
 
 ## Novidades da versão 1.8
 

@@ -176,3 +176,8 @@ details.mais summary{font-weight:700;cursor:pointer;padding:4px 0}
 .sub.emg{border-left:3px solid var(--red);margin-top:12px}
 .emgBox{border:2px solid var(--red);border-radius:14px;padding:12px;margin:12px 0}
 .emgBox .btn{margin-top:8px}
+.sub.cuidBox{border-left:3px solid var(--warn);margin-top:12px}
+.cuidBox textarea{width:100%;min-height:70px;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit}
+.cuidBox textarea:disabled{opacity:.45}
+.cuid{background:var(--warnbg);border:2px solid var(--warn);color:var(--ink);border-radius:12px;padding:10px 12px;margin:8px 0}
+.cuid b{color:var(--warn)}
