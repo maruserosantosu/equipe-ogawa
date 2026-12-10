@@ -1,4 +1,4 @@
-# Ogawa Jiu-Jitsu: app de presença (versão 1.4)
+# Ogawa Jiu-Jitsu: app de presença (versão 1.5)
 
 App web para celular, com tema preto. A câmera fica ao vivo e lê o QR do cartão do aluno. Tem cronômetro de aula e de rola com sino. Funciona sem internet depois de instalado.
 
@@ -25,6 +25,7 @@ Feito:
 - [x] Sinais diferentes de começo e fim do round, para quem não enxerga (v1.3)
 - [x] Foto do aluno, reduzida para cerca de 25 KB (v1.4)
 - [x] Data de nascimento, com a idade calculada sozinha (v1.4)
+- [x] Sinais no padrão dos cronômetros de luta: contagem 3-2-1, sino no começo e buzina de judô no fim (v1.5)
 
 A fazer na versão 2 (dados na nuvem, Firebase):
 - [x] Projeto de teste ogawa-teste criado e ligado ao app (página /v2 com login e teste de conexão)
@@ -59,6 +60,13 @@ Para testar ou decidir:
 - [ ] Testar os sinais na caixinha Bluetooth com música tocando
 - [ ] Conversar com o Gustavo sobre quem é dono do app
 - [ ] Ver a regra de trabalho extra (副業) da Meidou
+
+## Novidades da versão 1.5
+
+- Ao iniciar um round ou uma aula: contagem 3-2-1 com bipes agudos e o número grande na tela. Depois o sino de ringue (3 batidas) e o tempo começa.
+- No fim: buzina contínua, no estilo do placar de judô.
+- Os sons são gerados pelo próprio app, recriados a partir das características dos cronômetros de luta (não são cópias de gravações).
+- Durante a contagem, o botão vira "Cancelar".
 
 ## Novidades da versão 1.4
 

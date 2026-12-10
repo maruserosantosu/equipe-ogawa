@@ -103,13 +103,19 @@ function bell(n){ /* sino: parciais de sino com decaimento longo */
   if(!ac)return;n=n||1;const base=620,parts=[[0.5,.35,3.2],[1,1,2.6],[1.19,.55,2.0],[1.56,.45,1.6],[2,.5,1.3],[2.51,.3,1.0],[2.66,.25,.9],[3.01,.2,.7],[4.1,.12,.5]];
   for(let k=0;k<n;k++){const t0=ac.currentTime+0.02+k*0.75;parts.forEach(([r,v,d])=>tone(base*r,t0,d,v*0.45))}
 }
-/* Sinal de COMEÇO: 3 bipes curtos e agudos, subindo (tipo apito) */
-function sinalInicio(){if(!ac)return;const t0=ac.currentTime+0.02;[0,.28,.56].forEach((d,i)=>{tone(1050+i*220,t0+d,.2,.9,'square');tone(2100+i*440,t0+d,.2,.35,'sine')})}
-/* Sinal de FIM: buzina longa e grave + sino (bem diferente do começo) */
-function sinalFim(){if(!ac)return;const t0=ac.currentTime+0.02;tone(220,t0,1.3,.9,'sawtooth');tone(277,t0,1.3,.6,'sawtooth');tone(220,t0+1.5,1.0,.9,'sawtooth');tone(277,t0+1.5,1.0,.6,'sawtooth');setTimeout(()=>bell(2),2600)}
+/* Sinais no padrão dos cronômetros de luta (recriados, não copiados):
+   contagem 3-2-1: bipe agudo curto (~1715 Hz, 0,2 s) a cada 1 s
+   começo: sino de ringue batido 3 vezes
+   fim: buzina contínua tipo placar de judô (~1000 Hz, quadrada, ~0,9 s) */
+function bipeContagem(){if(!ac)return;const t0=ac.currentTime+0.01;tone(1715,t0,.22,.85,'sine');tone(3430,t0,.2,.12,'sine')}
+function sinalInicio(){if(!ac)return;const P=[[1271,.5],[2251,1],[3355,.6],[4578,.4],[4967,.25],[5911,.2]];
+  [0,.25,.5].forEach(d=>{const t0=ac.currentTime+0.02+d;P.forEach(([f,v])=>tone(f,t0,1.5,v*0.55,'sine'))})}
+function sinalFim(){if(!ac)return;const t0=ac.currentTime+0.02,dur=0.9,o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=1000;
+  g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(0.7,t0+0.01);g.gain.setValueAtTime(0.7,t0+dur-0.03);g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+  o.connect(g);g.connect(comp);o.start(t0);o.stop(t0+dur+0.05)}
 /* Aviso visual em tela cheia (para quem não ouve) */
 function flash(tipo){let el=document.getElementById('flashSinal');if(!el){el=document.createElement('div');el.id='flashSinal';document.body.appendChild(el)}
-  el.className='';void el.offsetWidth;el.textContent=tipo==='ini'?'COMEÇA!':'ACABOU!';el.className='fs-'+tipo;el.onclick=()=>{el.className=''};
+  el.className='';void el.offsetWidth;el.textContent=tipo==='ini'?'COMEÇA!':tipo==='fim'?'ACABOU!':tipo;el.className=(tipo==='ini'||tipo==='fim')?'fs-'+tipo:'fs-cd';el.onclick=()=>{el.className=''};
   clearTimeout(el._t);el._t=setTimeout(()=>{el.className=''},3500)}
 function ding(){if(!ac)return;const t0=ac.currentTime+0.02;/* aviso 30 s: dois toques duplos, fortes */[0,.6].forEach(d=>{tone(1320,t0+d,.3,.85,'triangle');tone(1760,t0+d+.15,.35,.8,'triangle')})}
 function beep(ok){try{if(ac){const t0=ac.currentTime+0.01;ok?tone(1250,t0,.18,.6,'sine'):(tone(330,t0,.25,.6,'square'),tone(260,t0+.28,.3,.6,'square'))}}catch(e){}
@@ -353,7 +359,7 @@ const ETAPAS=[['aq','Aquecimento'],['tec','Técnica'],['dri','Drill'],['rol','Ro
 let tm={run:false,end:0,left:0,idx:0,round:1,fase:'pronto',restStart:0,warned:false,int:null};
 function fases(){return ETAPAS.filter(([k])=>+TC[k]>0).map(([k,n])=>({k,n,ms:+TC[k]*60000}))}
 function fmt(ms){ms=Math.max(0,ms);const s=Math.ceil(ms/1000),m=Math.floor(s/60);return String(m).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
-function tReset(){clearInterval(tm.int);if(tm.run)awake(false);tm={run:false,end:0,left:0,idx:0,round:1,fase:'pronto',restStart:0,warned:false,int:null};
+function tReset(){clearInterval(tm.int);if(tm.cd)tm.cd.forEach(clearTimeout);if(tm.run)awake(false);tm={run:false,end:0,left:0,idx:0,round:1,fase:'pronto',restStart:0,warned:false,int:null};
   tm.left=TC.modo==='aula'?(fases()[0]?fases()[0].ms:0):TC.round*60000;tRender()}
 function tStart(){
   unlockAudio();
@@ -362,9 +368,14 @@ function tStart(){
   if(TC.modo==='rola'&&(tm.fase==='descanso')){tm.round++;tm.left=TC.round*60000;tm.fase='luta'}
   if(TC.modo==='aula'&&!fases().length){toast('Coloque o tempo de pelo menos uma etapa.',true);return}
   const novo=tm.fase==='pronto'||(TC.modo==='rola'&&tm.fase==='luta'&&tm.left===TC.round*60000&&!tm.paus);
+  if(tm.cd){tm.cd.forEach(clearTimeout);tm.cd=null;const el=document.getElementById('flashSinal');if(el)el.className='';tRender();return} // cancelar a contagem
+  if(novo&&!tm.cdOk){ /* contagem 3-2-1 antes de começar */
+    tm.cd=[0,1,2].map(i=>setTimeout(()=>{bipeContagem();flash(String(3-i))},i*1000));
+    tm.cd.push(setTimeout(()=>{tm.cd=null;tm.cdOk=true;tStart();tm.cdOk=false},3000));
+    $('#tStart').textContent='Cancelar';return}
   if(tm.fase==='pronto')tm.fase=TC.modo==='aula'?'etapa':'luta';
   if(!(tm.left>0))tm.left=TC.modo==='aula'?fases()[tm.idx].ms:TC.round*60000;
-  if(novo){setTimeout(sinalInicio,60);flash('ini')}
+  if(novo){sinalInicio();flash('ini')}
   tm.end=Date.now()+tm.left;tm.run=true;tm.paus=false;tm.warned=tm.left<=30000;clearInterval(tm.int);tm.int=setInterval(tick,200);awake(true);tRender();
 }
 function tick(){
@@ -416,7 +427,7 @@ $('#mAula').onclick=()=>{if(TC.modo==='aula')return;const go=()=>{TC.modo='aula'
 $('#mRola').onclick=()=>{if(TC.modo==='rola')return;const go=()=>{TC.modo='rola';saveT();tReset()};tm.run?ask('Parar o cronômetro e trocar para Rola?',go):go()};
 document.querySelectorAll('#tCfgRola .stepper button').forEach(b=>b.onclick=()=>{TC.round=Math.max(1,Math.min(15,TC.round+(+b.dataset.r)));saveT();if(!tm.run)tReset()});
 $('#tAviso').onchange=()=>{TC.aviso=$('#tAviso').checked;saveT()};
-$('#tTest').onclick=()=>{unlockAudio();setTimeout(()=>{sinalInicio();flash('ini')},50);setTimeout(()=>{sinalFim();flash('fim')},2200)};
+$('#tTest').onclick=()=>{unlockAudio();[0,1,2].forEach(i=>setTimeout(()=>{bipeContagem();flash(String(3-i))},50+i*1000));setTimeout(()=>{sinalInicio();flash('ini')},3050);setTimeout(()=>{sinalFim();flash('fim')},6000)};
 
 /* ---------- Impressão de cartões ---------- */
 $('#toPrint').onclick=()=>nav('print');$('#prBack').onclick=()=>nav('alunos');

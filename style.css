@@ -135,7 +135,7 @@ details summary{cursor:pointer;padding:6px 0}
 
 /* Aviso visual de começo/fim (tela cheia piscando) */
 #flashSinal{display:none}
-#flashSinal.fs-ini,#flashSinal.fs-fim{display:flex;position:fixed;inset:0;z-index:9999;align-items:center;justify-content:center;font-family:'Archivo Black','Arial Black',sans-serif;font-size:min(18vw,120px);color:#fff;text-shadow:0 4px 20px rgba(0,0,0,.5)}
+#flashSinal.fs-ini,#flashSinal.fs-fim,#flashSinal.fs-cd{display:flex;position:fixed;inset:0;z-index:9999;align-items:center;justify-content:center;font-family:'Archivo Black','Arial Black',sans-serif;font-size:min(18vw,120px);color:#fff;text-shadow:0 4px 20px rgba(0,0,0,.5)}
 #flashSinal.fs-ini{animation:pisca-ini .5s steps(1) 6}
 #flashSinal.fs-fim{animation:pisca-fim .5s steps(1) 6}
 @keyframes pisca-ini{0%{background:#12B24A}50%{background:#064D1F}}
@@ -147,3 +147,4 @@ details summary{cursor:pointer;padding:6px 0}
 .fotoPrev img{width:100%;height:100%;object-fit:cover}
 .fotoG{display:block;width:min(62vw,260px);aspect-ratio:4/5;object-fit:cover;border-radius:18px;margin:4px auto 10px;border:2px solid var(--line)}
 .li .av{width:40px;height:50px;object-fit:cover;border-radius:8px;border:3px solid;flex:none}
+#flashSinal.fs-cd{background:#000;color:var(--gold);font-size:min(60vw,320px);animation:none}
