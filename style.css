@@ -181,3 +181,22 @@ details.mais summary{font-weight:700;cursor:pointer;padding:4px 0}
 .cuidBox textarea:disabled{opacity:.45}
 .cuid{background:var(--warnbg);border:2px solid var(--warn);color:var(--ink);border-radius:12px;padding:10px 12px;margin:8px 0}
 .cuid b{color:var(--warn)}
+
+/* ---- Computador e tablet deitado: aproveita a tela larga ---- */
+@media (min-width:1000px){
+  main{max-width:1240px}
+  #v-ler,#v-tempo,#v-config,#v-mural,#v-aluno,#fNovo{max-width:680px;margin-left:auto;margin-right:auto}
+  #painel{columns:2;column-gap:16px}
+  #painel>*{break-inside:avoid;margin:0 0 16px!important;display:block;width:100%}
+  #painel>.msg,#painel>.kpis{column-span:all}
+  #painel>.kpis{display:grid}
+  #lista{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+  #lista>.grp{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+  #lista>.grp>.grpT{grid-column:1/-1}
+  #lista>p{grid-column:1/-1}
+}
+@media (min-width:1500px){
+  main{max-width:1500px}
+  #painel{columns:3}
+  #lista,#lista>.grp{grid-template-columns:1fr 1fr 1fr}
+}

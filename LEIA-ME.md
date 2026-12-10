@@ -1,4 +1,4 @@
-# Ogawa Jiu-Jitsu: app de presença (versão 1.10)
+# Ogawa Jiu-Jitsu: app de presença (versão 1.11)
 
 App web para celular, com tema preto. A câmera fica ao vivo e lê o QR do cartão do aluno. Tem cronômetro de aula e de rola com sino. Funciona sem internet depois de instalado.
 
@@ -77,6 +77,13 @@ Para testar ou decidir:
 - [ ] Testar os sinais na caixinha Bluetooth com música tocando
 - [ ] Conversar com o Gustavo sobre quem é dono do app
 - [ ] Ver a regra de trabalho extra (副業) da Meidou
+
+## Novidades da versão 1.11
+
+- Computador e tablet deitado: o app aproveita a tela larga.
+  - Painel em 2 colunas (3 em telas muito grandes).
+  - Lista de alunos em 2 colunas.
+- Telas de formulário (Ler, Tempo, Ajustes) ficam centralizadas, na largura confortável.
 
 ## Novidades da versão 1.10
 
