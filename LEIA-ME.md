@@ -43,6 +43,7 @@ A fazer na versão 2 (dados na nuvem, Firebase):
 - [ ] Login de cada professor e dados compartilhados entre os dojos
 - [ ] Separar cada academia (para poder oferecer a outras equipes no futuro)
 - [ ] Permissões: direção, professor e celular só de leitura
+- [x] Página /v2 com entrar, pedir acesso, esqueci a senha, aprovação e papéis (10/12/2026, teste)
 - [ ] Acesso por login (proposta de 10/12/2026):
   - Cada pessoa cria a própria conta (e-mail e senha que só ela sabe). Ninguém passa senha para ninguém.
   - O professor pede acesso e fica "aguardando aprovação".
