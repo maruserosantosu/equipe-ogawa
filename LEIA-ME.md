@@ -1,4 +1,4 @@
-# Ogawa Jiu-Jitsu: app de presença (versão 1.11)
+# Ogawa Jiu-Jitsu: app de presença (versão 1.12)
 
 App web para celular, com tema preto. A câmera fica ao vivo e lê o QR do cartão do aluno. Tem cronômetro de aula e de rola com sino. Funciona sem internet depois de instalado.
 
@@ -39,7 +39,10 @@ Feito:
 A fazer na versão 2 (dados na nuvem, Firebase):
 - [x] Projeto de teste ogawa-teste criado e ligado ao app (página /v2 com login e teste de conexão)
 - [x] Teste de conexão funcionou no iPhone (gravou e leu em Tóquio) em 10/12/2026
-- [ ] Alunos na nuvem: cadastrar num celular e ver em outro
+- [x] Teste de acesso com duas contas: professor bloqueado, suporte com tudo (11/12/2026)
+- [x] Versão 2 completa em /v2: todas as telas da versão 1 com login; alunos, presenças, particulares, campeonatos e mural na nuvem (11/12/2026)
+- [ ] Testar a v2 em dois celulares: cadastrar num e ver no outro
+- [ ] Regras por campo: telefones, nascimento e cuidados só para quem tem contato (hoje, na v2, todo professor aprovado consegue ler a ficha inteira)
 - [ ] Login de cada professor e dados compartilhados entre os dojos
 - [ ] Separar cada academia (para poder oferecer a outras equipes no futuro)
 - [ ] Permissões: direção, professor e celular só de leitura
@@ -77,6 +80,15 @@ Para testar ou decidir:
 - [ ] Testar os sinais na caixinha Bluetooth com música tocando
 - [ ] Conversar com o Gustavo sobre quem é dono do app
 - [ ] Ver a regra de trabalho extra (副業) da Meidou
+
+## Versão 2 (teste, em /v2)
+
+- Mesmas telas da versão 1, com login.
+- Os dados ficam na nuvem (Firebase, Tóquio) e aparecem em todos os celulares aprovados.
+- Presenças agrupadas por mês, para gastar menos do plano grátis.
+- Ajustes: "Sua conta", "Pedidos de acesso" e "Equipe com acesso".
+- "Importar cópia" leva para a nuvem os dados de uma cópia da versão 1.
+- O arquivo v2/index.html é montado a partir do index.html da versão 1: `python3 tools/montar_v2.py`.
 
 ## Novidades da versão 1.11
 

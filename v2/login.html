@@ -1,0 +1,66 @@
+<!-- ===== Versão 2: telas de login (somem depois que a pessoa entra) ===== -->
+<style>
+  body.noauth header.top, body.noauth main, body.noauth nav.tabs, body.noauth .tabs{display:none!important}
+  #nAuth{max-width:520px;margin:0 auto;padding:18px 16px 60px}
+  body:not(.noauth) #nAuth{display:none}
+  #nAuth .tag{display:inline-block;background:#5A0F0B;color:#fff;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700}
+  #nAuth .lk{background:none;border:0;color:var(--gold);font:inherit;font-weight:700;padding:8px 0;text-decoration:underline;cursor:pointer}
+  #nAuth .logoTop{display:flex;align-items:center;gap:10px;margin:6px 0 14px}
+  .chk{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+  .chk label{display:inline-flex;align-items:center;gap:6px;background:#22252d;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:600;margin:0}
+  .chk input{width:auto;margin:0}
+  .mem{border-top:1px solid var(--line);padding:12px 0}.mem:first-of-type{border-top:0}
+  .row2{display:flex;gap:8px;align-items:center}.row2 .btn{flex:1 1 0;margin:0!important;width:auto!important}
+  .row2 select{flex:1 1 auto;min-width:0;width:auto!important;margin:0}.row2 .btn.sm{flex:0 0 auto;padding-left:14px;padding-right:14px}
+  .nBadge{display:inline-block;background:var(--red,#C8352A);color:#fff;border-radius:999px;padding:0 7px;font-size:12px;font-weight:800;margin-left:4px;line-height:18px}
+  .spin{width:42px;height:42px;border-radius:50%;border:4px solid #333;border-top-color:var(--gold);animation:gira 1s linear infinite;margin:10px auto}
+  @keyframes gira{to{transform:rotate(360deg)}}
+</style>
+<div id="nAuth">
+  <div class="logoTop"><span class="belt" aria-hidden="true"></span><b style="font-family:'Archivo Black',sans-serif;font-size:20px">OGAWA JIU-JITSU</b></div>
+  <span class="tag">Versão 2 · teste</span>
+
+  <section id="nCarregando" class="hidden"><div class="card mt" style="text-align:center"><div class="spin"></div><p class="muted">Carregando…</p></div></section>
+
+  <section id="nEntrar" class="hidden">
+    <h2 class="h2" style="margin-top:12px">Entrar</h2>
+    <form class="card" id="nFEntrar">
+      <label for="nEmail">E-mail</label><input id="nEmail" type="email" autocomplete="username" required>
+      <label for="nSenha">Senha</label><input id="nSenha" type="password" autocomplete="current-password" required>
+      <button class="btn mt" type="submit">Entrar</button>
+      <button class="lk" type="button" id="nEsqueci">Esqueci a senha</button>
+    </form>
+    <div class="card"><b>Ainda não tem acesso?</b>
+      <p class="muted">Professor da equipe: peça o seu acesso. Depois avise o responsável pelo LINE.</p>
+      <button class="btn alt" id="nIrPedir" type="button">Pedir acesso</button></div>
+  </section>
+
+  <section id="nPedir" class="hidden">
+    <h2 class="h2" style="margin-top:12px">Pedir acesso</h2>
+    <form class="card" id="nFPedir">
+      <label for="nPNome">Seu nome (como os alunos te chamam)</label><input id="nPNome" required autocomplete="name">
+      <label for="nPEmail">E-mail</label><input id="nPEmail" type="email" required autocomplete="email">
+      <label for="nPSenha">Crie uma senha (mínimo 6 letras ou números)</label><input id="nPSenha" type="password" minlength="6" required autocomplete="new-password">
+      <p class="muted">A senha é só sua. Ninguém da equipe precisa saber.</p>
+      <label>Dojo(s) onde você dá aula</label><div class="chk" id="nPDojos"></div>
+      <button class="btn mt" type="submit">Enviar pedido</button>
+      <button class="lk" type="button" id="nVoltar">← Já tenho conta, quero entrar</button>
+    </form>
+  </section>
+
+  <section id="nAguardando" class="hidden">
+    <div class="card mt" style="text-align:center"><div style="font-size:48px">⏳</div>
+      <h2 class="h2">Aguardando aprovação</h2><p>Seu pedido foi enviado, <b id="nAgNome"></b>.</p>
+      <p class="muted">Avise o responsável pelo LINE. Assim que ele aprovar, esta tela muda sozinha.</p>
+      <button class="btn alt" data-nsair type="button">Sair</button></div>
+  </section>
+
+  <section id="nSem" class="hidden">
+    <div class="card mt"><h2 class="h2">Sem acesso</h2>
+      <p class="muted">Esta conta não tem acesso à equipe (o pedido foi recusado, removido ou ainda não foi feito).</p>
+      <button class="btn" id="nRepedir" type="button">Pedir acesso de novo</button>
+      <button class="btn alt" data-nsair type="button">Sair</button></div>
+  </section>
+
+  <div id="nMsg" class="mt"></div>
+</div>

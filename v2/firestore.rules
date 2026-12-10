@@ -6,24 +6,35 @@ service cloud.firestore {
     function temCadastro(acad) { return exists(/databases/$(database)/documents/academias/$(acad)/membros/$(request.auth.uid)); }
     function papel(acad) { return temCadastro(acad) ? get(/databases/$(database)/documents/academias/$(acad)/membros/$(request.auth.uid)).data.papel : 'nenhum'; }
     function gestor(acad) { return dono() || (logado() && papel(acad) in ['direcao', 'admin', 'suporte']); }
-    function aprovado(acad) { return gestor(acad) || (logado() && papel(acad) in ['professor', 'recepcao']); }
+    function professor(acad) { return gestor(acad) || (logado() && papel(acad) == 'professor'); }
+    function aprovado(acad) { return professor(acad) || (logado() && papel(acad) == 'recepcao'); }
 
-    // Cadastro de cada pessoa da equipe
     match /academias/{acad}/membros/{uid} {
       allow read: if logado() && (request.auth.uid == uid || gestor(acad));
-      // pedir acesso: cada um só cria o próprio pedido, e sempre como "pendente"
       allow create: if (logado() && request.auth.uid == uid && request.resource.data.papel == 'pendente') || gestor(acad);
-      // aprovar, mudar papel e remover: só a direção, o administrativo e o suporte
       allow update, delete: if gestor(acad);
     }
-
-    // Configuração da equipe (lista de dojos)
     match /academias/{acad}/config/{doc} {
       allow read: if logado();
       allow write: if gestor(acad);
     }
-
-    // Teste de conexão
+    match /academias/{acad}/alunos/{id} {
+      allow read: if aprovado(acad);
+      allow write: if professor(acad);
+    }
+    match /academias/{acad}/presencas/{mes} {
+      allow read, write: if aprovado(acad);
+    }
+    match /academias/{acad}/particulares/{id} {
+      allow read, write: if professor(acad);
+    }
+    match /academias/{acad}/campeonatos/{id} {
+      allow read: if aprovado(acad);
+      allow write: if professor(acad);
+    }
+    match /academias/{acad}/mural/{id} {
+      allow read, write: if aprovado(acad);
+    }
     match /academias/{acad}/testes/{doc} {
       allow read, write: if aprovado(acad);
     }

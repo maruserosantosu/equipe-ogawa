@@ -1,4 +1,4 @@
-/* Ogawa Jiu-Jitsu — app de presença, versão 1.2. Dados guardados no próprio celular. */
+/* Ogawa Jiu-Jitsu — app de presença. Na versão 1 os dados ficam no celular; na versão 2 (window.OGAWA_NUVEM) ficam na nuvem (Firebase). */
 (function(){
 'use strict';
 const $=s=>document.querySelector(s);
@@ -14,14 +14,20 @@ const INATIVO=180; /* depois de 180 dias sem treinar, o aluno conta como inativo
 const CFG0={equipe:'OGAWA JIU-JITSU',dojos:[],metaK:22,metaA:36,sumido:21,cred:[],aprov:true};
 let D={alunos:[],checks:[],part:[],camp:[],mural:[],cfg:{...CFG0}};
 let IDX=null;
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.alunos))D={alunos:s.alunos,checks:s.checks||[],part:s.part||[],camp:s.camp||[],mural:s.mural||[],cfg:{...CFG0,...(s.cfg||{})}}}catch(e){}IDX=null}
+const NUVEM=window.OGAWA_NUVEM||null; /* versão 2: dados na nuvem */
+function load(){if(NUVEM){const s=NUVEM.inicial||{};D={alunos:s.alunos||[],checks:s.checks||[],part:s.part||[],camp:s.camp||[],mural:s.mural||[],cfg:{...CFG0,...(s.cfg||{})}};IDX=null;return}try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.alunos))D={alunos:s.alunos,checks:s.checks||[],part:s.part||[],camp:s.camp||[],mural:s.mural||[],cfg:{...CFG0,...(s.cfg||{})}}}catch(e){}IDX=null}
 load();
 let me={nome:'',dojo:'',papel:'lider',tipo:'aula',evento:''};
-try{me={...me,...JSON.parse(localStorage.getItem(KEYME)||'{}')}}catch(e){}
+const KEYME2=NUVEM?'eo_me_nuvem':KEYME;
+try{me={...me,...JSON.parse(localStorage.getItem(KEYME2)||'{}')}}catch(e){}
+/* na nuvem, o nome e o papel vêm do login (não dá para trocar no celular) */
+function aplicarLogin(){if(!NUVEM)return;me.nome=NUVEM.membro.nome||me.nome;me.papel=NUVEM.papelApp;const ok=dojosPermitidos();if(!ok.includes(me.dojo))me.dojo=ok[0]||''}
+function dojosPermitidos(){if(!NUVEM)return D.cfg.dojos;return NUVEM.gestor||!(NUVEM.membro.dojos||[]).length?D.cfg.dojos:D.cfg.dojos.filter(d=>NUVEM.membro.dojos.includes(d))}
+aplicarLogin();
 let logo=null;try{logo=localStorage.getItem(KEYLOGO)||null}catch(e){}
 let logoImg=null;
-function save(){IDX=null;try{localStorage.setItem(KEY,JSON.stringify(D));return true}catch(e){toast('Memória do celular cheia. Exporte uma cópia e apague dados antigos.',true);return false}}
-function saveMe(){try{localStorage.setItem(KEYME,JSON.stringify(me))}catch(e){}}
+function save(){IDX=null;if(NUVEM){try{NUVEM.salvar(D);return true}catch(e){toast('Não consegui salvar na nuvem: '+(e.message||e),true);return false}}try{localStorage.setItem(KEY,JSON.stringify(D));return true}catch(e){toast('Memória do celular cheia. Exporte uma cópia e apague dados antigos.',true);return false}}
+function saveMe(){try{localStorage.setItem(KEYME2,JSON.stringify(me))}catch(e){}}
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 
 const pad=n=>String(n).padStart(4,'0');
@@ -775,7 +781,7 @@ $('#exDel').onclick=()=>ask('Apagar só os dados de exemplo? Os seus alunos de v
 /* ---------- Ajustes ---------- */
 const lista=s=>[...new Set(String(s||'').split(',').map(x=>x.trim()).filter(Boolean))];
 const DOJOS_OGAWA=['Handa','Toyohashi','Shizuoka']; // lista inicial (Maru vai completar)
-function fillCfg(){fillMe();fillEq();fillDojos()}
+function fillCfg(){fillMe();if($('#cEquipe'))fillEq();if($('#dojoChips'))fillDojos();if(NUVEM&&NUVEM.ajustes)NUVEM.ajustes()}
 function fillDojos(){const usados=d=>D.alunos.filter(a=>a.dojo===d).length;
   $('#dojoChips').innerHTML=D.cfg.dojos.length?D.cfg.dojos.map((d,i)=>`<span class="chip">${esc(d)}<small>${usados(d)}</small><button type="button" data-del="${i}" aria-label="Tirar ${esc(d)}">×</button></span>`).join(''):'<p class="muted">Nenhum dojo ainda.</p>';
   document.querySelectorAll('#dojoChips [data-del]').forEach(b=>b.onclick=()=>{const d=D.cfg.dojos[+b.dataset.del];
@@ -787,12 +793,13 @@ $('#dojoAdd').onclick=()=>{addDojos(lista($('#dojoNovo').value));$('#dojoNovo').
 $('#dojoNovo').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#dojoAdd').click()}};
 $('#dojoOgawa').onclick=()=>addDojos(DOJOS_OGAWA);
 function fillMe(){const nm=$('#cNome').value,dj=$('#cDojo').value,pp=$('#cPapel').value,keep=fillMe.keep;
-  $('#cNome').value=keep?nm:me.nome;opts($('#cDojo'),D.cfg.dojos,keep?(dj||me.dojo):me.dojo,'Escolha…');$('#cPapel').value=keep?pp:me.papel}
+  $('#cNome').value=keep?nm:me.nome;opts($('#cDojo'),dojosPermitidos(),keep?(dj||me.dojo):me.dojo,'Escolha…');$('#cPapel').value=keep?pp:me.papel;
+  if(NUVEM){$('#cNome').disabled=true;$('#cPapel').disabled=true}}
 function fillEq(){
   $('#cEquipe').value=D.cfg.equipe;$('#cMk').value=D.cfg.metaK;$('#cMa').value=D.cfg.metaA;$('#cSum').value=D.cfg.sumido;
   $('#cCred').value=D.cfg.cred.join(', ');$('#cAprov').checked=!!D.cfg.aprov;
   $('#logoPrev').classList.toggle('hidden',!logo);$('#logoNone').classList.toggle('hidden',!!logo);if(logo)$('#logoPrev').src=logo}
-$('#saveMe').onclick=()=>{me={...me,nome:$('#cNome').value.trim(),dojo:$('#cDojo').value,papel:$('#cPapel').value};saveMe();head();toast('Salvo.')};
+$('#saveMe').onclick=()=>{me={...me,nome:$('#cNome').value.trim(),dojo:$('#cDojo').value,papel:$('#cPapel').value};aplicarLogin();saveMe();head();toast('Salvo.')};
 $('#saveEq').onclick=()=>{
   D.cfg={...D.cfg,equipe:$('#cEquipe').value.trim()||'OGAWA JIU-JITSU',metaK:Math.max(1,parseInt($('#cMk').value,10)||22),metaA:Math.max(1,parseInt($('#cMa').value,10)||36),
     sumido:Math.max(1,parseInt($('#cSum').value,10)||21),cred:lista($('#cCred').value),aprov:$('#cAprov').checked};
@@ -827,9 +834,20 @@ $('#imp').onchange=e=>{
 };
 $('#wipe').onclick=()=>ask('Apagar TODOS os alunos, presenças e aulas particulares deste celular?',()=>ask('Tem certeza? Isso não pode ser desfeito.',()=>{D={alunos:[],checks:[],part:[],camp:[],mural:[],cfg:{...D.cfg,exDojos:[]}};save();toast('Dados apagados.')}));
 
+/* ---------- Versão 2 (nuvem): ajustes da tela ---------- */
+function refrescar(){IDX=null;aplicarLogin();head();
+  if(atual==='ler')renderAgora();else if(atual==='alunos')renderLista();else if(atual==='painel')renderPainel();else if(atual==='mural')renderMural();else if(atual==='config'){if($('#dojoChips'))fillDojos()}}
+if(NUVEM){
+  ['cardDemo','cardWipe'].forEach(id=>{const e=document.getElementById(id);if(e)e.remove()});
+  if(!NUVEM.gestor){['cardEq','cardDojos'].forEach(id=>{const e=document.getElementById(id);if(e)e.remove()})}
+  const bk=document.getElementById('cardBk');if(bk){if(NUVEM.gestor)$('#bkTxt').textContent='Os dados ficam na nuvem. "Exportar" baixa uma cópia de tudo. "Importar" traz para a nuvem os alunos e treinos de uma cópia da versão 1 (sem apagar nada).';else bk.remove()}
+  $('#verTxt').textContent='Ogawa Jiu-Jitsu · versão 2 (nuvem) · teste';
+}
 /* ---------- Início ---------- */
 head();tReset();renderAgora();
 if(!D.cfg.dojos.length||!me.dojo)$('#res').innerHTML='<div class="msg wa">Primeiro passo: em Ajustes, coloque seu nome, os dojos da equipe e o dojo de hoje.</div>';
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-window.__ogawa={get D(){return D},carregarExemplo,apagarExemplo,tm:()=>tm,TC:()=>TC,registrar,lerTexto};
+if(!NUVEM&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+window.__ogawa={get D(){return D},carregarExemplo,apagarExemplo,tm:()=>tm,TC:()=>TC,registrar,lerTexto,
+  /* a nuvem chama isto quando chegam dados novos de outro celular */
+  recebido(novo){Object.keys(novo).forEach(k=>{D[k]=k==='cfg'?{...CFG0,...novo.cfg}:novo[k]});refrescar()},toast};
 })();

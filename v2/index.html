@@ -1,357 +1,341 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>[v2] Ogawa Jiu-Jitsu</title>
 <meta name="theme-color" content="#0B0D11">
-<title>Ogawa Jiu-Jitsu · versão 2 (teste)</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ogawa">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="icon" href="../icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=DM+Sans:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="../style.css">
+</head>
+<body class="noauth">
+<header class="top">
+  <img id="logoTop" class="logoTop hidden" alt="Logo da equipe">
+  <span id="beltTop" class="belt" aria-hidden="true"></span>
+  <h1 id="teamName">OGAWA JIU-JITSU</h1>
+  <div class="who" id="who"></div>
+</header>
+<main>
+
+<!-- LER -->
+<section id="v-ler">
+  <div class="sess">
+    <label for="sTipo" class="sr">Tipo de treino</label>
+    <select id="sTipo"><option value="aula">Aula normal</option><option value="treinao">Treinão</option><option value="evento">Evento</option></select>
+    <input id="sEvento" class="hidden" placeholder="Nome do evento" aria-label="Nome do evento">
+  </div>
+  <div id="camOff" class="off">
+    <h2>Ler cartão</h2>
+    <p id="dojoNow"></p>
+    <button class="btn big" id="startCam">Abrir câmera</button>
+  </div>
+  <div id="camOn" class="hidden">
+    <div class="cam" id="camBox"><video id="video" playsinline muted autoplay></video><div class="frame"></div>
+      <div class="tools"><button id="torch" class="hidden">Luz</button><button id="stopCam">Fechar</button></div>
+      <div class="st" id="camSt">Aponte para o QR do cartão</div></div>
+  </div>
+  <div class="row mt">
+    <input id="numIn" inputmode="numeric" placeholder="Ou digite o nº do cartão" aria-label="Número do cartão">
+    <button class="btn dk sm" id="numBtn">Registrar</button>
+  </div>
+  <div id="res"></div>
+  <div class="card mt" id="agora"></div>
+</section>
+
+<!-- ALUNOS -->
+<section id="v-alunos" class="hidden">
+  <h2 class="h2">Alunos</h2>
+  <div class="row"><button class="btn sm" id="novoBtn">+ Novo aluno</button><button class="btn sm alt" id="partBtn">+ Aula particular</button></div>
+  <button class="btn dk" id="campBtn">+ Resultado de campeonato</button>
+  <div id="passos"></div>
+  <div class="seg mt" id="vista" role="tablist" aria-label="Como ver a lista"><button data-v="nome" role="tab">Nome</button><button data-v="faixa" role="tab">Faixa</button><button data-v="dojo" role="tab">Dojo</button></div>
+  <div class="row mt"><input id="busca" placeholder="Buscar nome ou nº" aria-label="Buscar"><select id="fDojo" aria-label="Filtrar dojo"></select></div>
+  <div class="card mt list" id="lista"></div>
+  <button class="btn alt" id="toPrint">Imprimir cartões</button>
+</section>
+
+<section id="v-novo" class="hidden">
+  <h2 class="h2" id="novoT">Novo aluno</h2>
+  <form class="card" id="fNovo" autocomplete="off">
+    <div class="fotoBox"><div id="nFotoPrev" class="fotoPrev">Sem foto</div>
+      <div><label class="btn alt sm" for="nFoto">📷 Tirar ou escolher foto</label><input id="nFoto" type="file" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden">
+      <button type="button" class="btn alt sm hidden" id="nFotoDel">Remover foto</button>
+      <p class="muted" style="font-size:13px;margin:6px 0 0">Cabeça e ombros. O app reduz a foto para ficar leve (uns 25 KB).</p></div></div>
+    <label for="nNome">Nome</label><input id="nNome" required>
+    <label for="nNasc">Data de nascimento</label><input id="nNasc" type="date">
+    <label for="nDojo">Dojo onde treina</label><select id="nDojo"></select>
+    <div class="row"><div><label for="nFaixa">Faixa</label><select id="nFaixa"></select></div>
+    <div><label for="nGraus">Graus</label><select id="nGraus"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select></div></div>
+    <p class="muted" id="nCatTxt" style="margin:4px 0 0;font-size:14px"></p>
+    <label for="nCont">Contato (pais ou aluno)</label><input id="nCont" inputmode="tel">
+    <div class="sub emg"><b>🚨 Contato de emergência</b>
+      <label for="nEmNome">Nome e parentesco</label><input id="nEmNome" placeholder="Ex.: Maria (mãe)" autocomplete="off">
+      <label for="nEmTel">Telefone de emergência</label><input id="nEmTel" inputmode="tel" autocomplete="off"></div>
+    <div class="sub cuidBox"><b>⚠️ Cuidados no treino (opcional)</b>
+      <p class="muted" style="font-size:14px;margin:4px 0">Escreva o que o professor precisa <b>fazer</b>, combinado com os pais. Ex.: “Tem asma: bombinha na mochila, deixar descansar se tossir.” ou “Sensível a barulho alto: avisar antes do sinal, prefere o mesmo parceiro.”</p>
+      <label class="tog"><input type="checkbox" id="nCuidOk"> Os pais (ou o aluno adulto) autorizaram registrar isto</label>
+      <textarea id="nCuid" rows="3" placeholder="Só o necessário para o treino" disabled></textarea></div>
+    <details class="mais"><summary>Mais detalhes (pagamento, professor, categoria)</summary>
+      <div class="row"><div><label for="nCat">Categoria</label><select id="nCat"><option value="kids">Criança</option><option value="adulto">Adulto</option></select></div>
+      <div><label for="nPag">Pagamento</label><select id="nPag"><option value="dia">Em dia</option><option value="pend">Pendente</option><option value="bolsa">Bolsista</option></select></div></div>
+      <div id="bolsaBox" class="hidden sub">
+        <div class="row"><div><label for="nBDe">Bolsa desde</label><input id="nBDe" type="date"></div><div><label for="nBAte">Até (se souber)</label><input id="nBAte" type="date"></div></div>
+        <label for="nBMot">Motivo da bolsa (só a direção vê)</label><input id="nBMot" placeholder="Ex.: pais dispensados da fábrica">
+      </div>
+      <label for="nProf">Professor responsável</label><input id="nProf" list="profs"><datalist id="profs"></datalist>
+      <label for="nFaixaDesde">Na faixa atual desde</label><input id="nFaixaDesde" type="date">
+    </details>
+    <button class="btn" type="submit">Salvar e gerar cartão</button>
+    <button class="btn alt" type="button" id="cancelNovo">Cancelar</button>
+  </form>
+</section>
+
+<section id="v-aluno" class="hidden"></section>
+
+<section id="v-part" class="hidden">
+  <h2 class="h2">Aula particular</h2>
+  <form class="card" id="fPart" autocomplete="off">
+    <p class="muted" id="partProf"></p>
+    <div class="row"><div><label for="pData">Data</label><input id="pData" type="date" required></div>
+    <div><label for="pHora">Início</label><input id="pHora" type="time" required></div></div>
+    <label for="pDur">Duração (minutos)</label><input id="pDur" inputmode="numeric" value="60" required>
+    <label>Alunos presentes</label><div id="pAlunos" class="checks"></div>
+    <label for="pTec">Técnicas passadas</label><input id="pTec" placeholder="Ex.: fuga da montada, raspagem de gancho" required>
+    <p class="muted" id="partNota"></p>
+    <button class="btn" type="submit">Registrar aula particular</button>
+    <button class="btn alt" type="button" id="cancelPart">Cancelar</button>
+  </form>
+</section>
+
+<section id="v-camp" class="hidden">
+  <h2 class="h2">Resultado de campeonato</h2>
+  <form class="card" id="fCamp" autocomplete="off">
+    <label for="cpNome">Campeonato</label><input id="cpNome" list="cpNomes" placeholder="Ex.: Copa Aichi 2026" required><datalist id="cpNomes"></datalist>
+    <label for="cpData">Data</label><input id="cpData" type="date" required>
+    <label for="cpAluno">Aluno</label><select id="cpAluno"></select>
+    <div class="row"><div><label for="cpRes">Resultado</label><select id="cpRes"><option value="ouro">🥇 Ouro</option><option value="prata">🥈 Prata</option><option value="bronze">🥉 Bronze</option><option value="part">Participou</option></select></div>
+    <div><label for="cpCat">Categoria (opcional)</label><input id="cpCat" placeholder="Ex.: infantil leve"></div></div>
+    <button class="btn" type="submit">Salvar resultado</button>
+    <button class="btn alt" type="button" id="cancelCamp">Voltar</button>
+    <p class="muted">Depois de salvar, o formulário continua aberto para registrar o próximo aluno do mesmo campeonato.</p>
+  </form>
+</section>
+
+<!-- MURAL -->
+<section id="v-mural" class="hidden">
+  <h2 class="h2">Mural dos professores</h2>
+  <p class="muted">Avisos da direção, seminários e treinos só para professores.</p>
+  <button class="btn" id="mNovo">+ Nova publicação</button>
+  <div id="muralList" class="mt"></div>
+  <p class="muted center">Nesta versão, o mural fica neste celular e passa para os outros pela cópia de segurança. Na versão 2, com internet, todos os professores veem na hora.</p>
+</section>
+<section id="v-post" class="hidden">
+  <h2 class="h2">Nova publicação</h2>
+  <form class="card" id="fPost" autocomplete="off">
+    <label for="poTipo">Tipo</label><select id="poTipo"><option value="seminario">Seminário</option><option value="treino">Treino de professores</option><option value="aviso">Aviso</option></select>
+    <label for="poTit">Título</label><input id="poTit" required>
+    <label for="poTxt">Texto</label><textarea id="poTxt" rows="4"></textarea>
+    <div class="row"><div><label for="poData">Data</label><input id="poData" type="date"></div><div><label for="poHora">Hora</label><input id="poHora" type="time"></div></div>
+    <label for="poLocal">Local</label><input id="poLocal">
+    <button class="btn" type="submit">Publicar</button>
+    <button class="btn alt" type="button" id="cancelPost">Cancelar</button>
+  </form>
+</section>
+
+<!-- TEMPO -->
+<section id="v-tempo" class="hidden">
+  <div class="seg2" role="tablist">
+    <button id="mAula" role="tab" aria-selected="true">Aula</button><button id="mRola" role="tab" aria-selected="false">Rola</button>
+  </div>
+  <div class="clock" id="clock">
+    <div class="phase" id="tPhase">Aquecimento</div>
+    <div class="digits" id="tDigits">15:00</div>
+    <div class="next" id="tNext">Depois: Técnica</div>
+  </div>
+  <div class="row mt">
+    <button class="btn big" id="tStart">Iniciar</button>
+  </div>
+  <div class="row">
+    <button class="btn dk" id="tSkip">Pular etapa</button><button class="btn dk" id="tReset">Zerar</button>
+  </div>
+  <div class="card mt" id="tCfgAula">
+    <h3 class="h3">Tempo de cada etapa (minutos)</h3>
+    <div class="steps" id="tSteps"></div>
+    <p class="muted">Os tempos ficam salvos neste celular, para cada professor ajustar a sua aula.</p>
+  </div>
+  <div class="card mt hidden" id="tCfgRola">
+    <h3 class="h3">Rola</h3>
+    <div class="stepper"><span>Tempo de cada round</span><button data-r="-1" aria-label="Menos 1 minuto">−</button><b id="rMin">5</b><span class="u">min</span><button data-r="1" aria-label="Mais 1 minuto">+</button></div>
+    <p class="muted">Ao terminar, toca o som de fim. Aperte Iniciar para o próximo round.</p>
+  </div>
+  <div class="card mt">
+    <h3 class="h3">Sons</h3>
+    <label for="sIni">Rola: começo do round</label>
+    <div class="somRow"><select id="sIni"></select><button type="button" class="btn dk sm" data-ouvir="ini:0" aria-label="Ouvir">▶</button></div>
+    <label for="sFim">Rola: fim do round</label>
+    <div class="somRow"><select id="sFim"></select><button type="button" class="btn dk sm" data-ouvir="fim:0" aria-label="Ouvir">▶</button></div>
+    <label for="sAula">Aula: exercícios e posições (mais calmo)</label>
+    <div class="somRow"><select id="sAula"></select><button type="button" class="btn dk sm" data-ouvir="aula:0">▶ Começo</button><button type="button" class="btn dk sm" data-ouvir="aula:1">▶ Fim</button></div>
+    <p class="muted">Na aula, a etapa "Rola" usa os sons do rola. Antes de começar sempre tem a contagem 3-2-1.</p>
+    <label class="tog"><input type="checkbox" id="tAviso"> Aviso quando faltar 30 segundos</label>
+    <button class="btn dk" id="tTest">Testar o rola completo</button>
+  </div>
+</section>
+
+<!-- PAINEL -->
+<section id="v-painel" class="hidden"><h2 class="h2">Painel da equipe</h2><div id="painel"></div></section>
+
+<!-- AJUSTES -->
+<section id="v-config" class="hidden">
+  <h2 class="h2">Ajustes</h2>
+  <div class="card" id="cardDojos">
+    <h3 class="h3">1. Dojos da equipe</h3>
+    <p class="muted">Faça isto primeiro. Os alunos são cadastrados dentro de um destes dojos.</p>
+    <div class="chips" id="dojoChips"></div>
+    <div class="somRow"><input id="dojoNovo" placeholder="Nome do dojo" autocomplete="off" aria-label="Novo dojo"><button type="button" class="btn dk sm" id="dojoAdd">+ Adicionar</button></div>
+    <button type="button" class="btn alt sm" id="dojoOgawa">Usar a lista da equipe Ogawa</button>
+  </div>
+  <div class="card" id="cardMe">
+    <h3 class="h3">2. Você (este celular)</h3>
+    <label for="cNome">Seu nome</label><input id="cNome" autocomplete="off">
+    <label for="cDojo">Dojo onde você está dando aula hoje</label><select id="cDojo"></select>
+    <label for="cPapel">Ver o app como</label>
+    <select id="cPapel"><option value="lider">Administrador (vê tudo)</option><option value="resp">Professor (detalhes só dos seus alunos)</option><option value="outro">Faixa-preta de outra filial</option></select>
+    <button class="btn" id="saveMe">Salvar</button>
+  </div>
+  <div class="card" id="cardEq">
+    <h3 class="h3">3. Regras da equipe</h3>
+    <label for="cEquipe">Nome da equipe</label><input id="cEquipe" autocomplete="off">
+    <label>Logo da equipe</label>
+    <div class="row" style="align-items:center"><div class="logoBox"><img id="logoPrev" alt="Logo atual" class="hidden"><span id="logoNone" class="muted">Sem logo</span></div>
+      <div><label class="btn dk sm" for="logoIn" style="margin:0">Escolher imagem</label><button class="btn sm alt mt" id="logoDel" type="button">Tirar logo</button></div></div>
+    <input type="file" id="logoIn" accept="image/*" class="hidden">
+    <div class="row"><div><label for="cMk">Treinos por grau (criança)</label><input id="cMk" inputmode="numeric"></div>
+    <div><label for="cMa">Treinos por grau (adulto)</label><input id="cMa" inputmode="numeric"></div></div>
+    <label for="cSum">Dias sem treinar para “sumido”</label><input id="cSum" inputmode="numeric">
+    <label for="cCred">Professores credenciados para aula particular (separe por vírgula)</label><input id="cCred" autocomplete="off">
+    <label class="tog"><input type="checkbox" id="cAprov"> Aula particular precisa de aprovação de um administrador</label>
+    <button class="btn" id="saveEq">Salvar equipe</button>
+  </div>
+  <div class="card" id="cardBk">
+    <h3 class="h3">Cópia de segurança</h3>
+    <p class="muted" id="bkTxt">Os dados ficam neste celular. Faça uma cópia toda semana. “Importar” junta os dados de outro celular sem apagar nada.</p>
+    <button class="btn dk" id="exp">Exportar cópia</button>
+    <label class="btn alt" for="imp">Importar cópia</label><input type="file" id="imp" accept=".json,application/json" class="hidden">
+    <p class="muted" id="bkMsg"></p>
+  </div>
+  <div class="card" id="cardDemo">
+    <h3 class="h3">Demonstração</h3>
+    <p class="muted">Carrega cerca de 60 alunos de exemplo (nº 9001 em diante), com 3 anos de treinos, campeonatos, bolsas e mural, para mostrar os gráficos cheios. Os seus alunos de verdade não mudam.</p>
+    <button class="btn dk" id="exLoad">Carregar dados de exemplo</button>
+    <button class="btn alt" id="exDel">Apagar dados de exemplo</button>
+    <p class="muted" id="exMsg"></p>
+  </div>
+  <div class="card" id="cardWipe">
+    <h3 class="h3">Zerar o app</h3>
+    <p class="muted">Apaga alunos, presenças e aulas particulares deste celular.</p>
+    <button class="btn alt" id="wipe">Apagar todos os dados</button>
+  </div>
+  <div id="nuvemCfg"></div>
+  <p class="muted center" id="verTxt">Ogawa Jiu-Jitsu · app versão 1.12</p>
+</section>
+
+<section id="v-print" class="hidden">
+  <div class="noprint">
+    <button class="btn alt sm" id="prBack">← Alunos</button>
+    <h2 class="h2 mt">Imprimir cartões</h2>
+    <div class="card"><label for="prDojo">Quais alunos</label><select id="prDojo"></select>
+    <label for="prDe">Do nº até o nº</label><div class="row"><input id="prDe" inputmode="numeric" placeholder="1"><input id="prAte" inputmode="numeric" placeholder="último" aria-label="até o número"></div>
+    <button class="btn" id="prGo">Montar folha A4</button><button class="btn dk" id="prPrint">Imprimir</button>
+    <p class="muted">Tamanho de cartão de crédito (85,6 × 54 mm), 10 por folha A4. Recorte na linha tracejada.</p></div>
+  </div>
+  <div class="sheet" id="sheet"></div>
+</section>
+</main>
+
+<div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="mTxt"><div class="mbox"><p id="mTxt"></p><div class="row"><button class="btn dk" id="mNo">Cancelar</button><button class="btn" id="mYes">Confirmar</button></div></div></div>
+
+<nav class="tabs" aria-label="Seções">
+  <button data-v="ler" aria-current="true">Ler</button><button data-v="alunos">Alunos</button><button data-v="tempo">Tempo</button><button data-v="painel">Painel</button><button data-v="mural">Mural</button><button data-v="config">Ajustes</button>
+</nav>
+
+<script src="../qrcode.js"></script>
+<script src="../jsQR.js"></script>
+
+<!-- ===== Versão 2: telas de login (somem depois que a pessoa entra) ===== -->
 <style>
-  main{max-width:560px;margin:0 auto;padding:18px 16px 60px}
-  .tag{display:inline-block;background:#5A0F0B;color:#fff;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700}
-  .lk{background:none;border:0;color:var(--gold);font:inherit;font-weight:700;padding:8px 0;text-decoration:underline;cursor:pointer}
-  .hidden{display:none!important}
-  .pill.pp{background:#2a2d35;color:var(--ink)}
-  .mem{border-top:1px solid var(--line);padding:12px 0}
-  .mem:first-child{border-top:0}
-  .mem .mtop{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
-  .mem .n{font-weight:800}
+  body.noauth header.top, body.noauth main, body.noauth nav.tabs, body.noauth .tabs{display:none!important}
+  #nAuth{max-width:520px;margin:0 auto;padding:18px 16px 60px}
+  body:not(.noauth) #nAuth{display:none}
+  #nAuth .tag{display:inline-block;background:#5A0F0B;color:#fff;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700}
+  #nAuth .lk{background:none;border:0;color:var(--gold);font:inherit;font-weight:700;padding:8px 0;text-decoration:underline;cursor:pointer}
+  #nAuth .logoTop{display:flex;align-items:center;gap:10px;margin:6px 0 14px}
   .chk{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
   .chk label{display:inline-flex;align-items:center;gap:6px;background:#22252d;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:600;margin:0}
   .chk input{width:auto;margin:0}
-  .row2{display:flex;gap:8px;align-items:center}.row2 .btn{flex:1 1 0;margin:0!important;width:auto!important}.row2 select,.row2 input{flex:1 1 auto;min-width:0;width:auto!important;margin:0}.row2 .btn.sm,.row2 .btn.dk{flex:0 0 auto;padding-left:14px;padding-right:14px}
-  table.perm{width:100%;border-collapse:collapse;font-size:14px}
-  table.perm th,table.perm td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:center}
-  table.perm th:first-child,table.perm td:first-child{text-align:left}
-  .res-ok{color:var(--ok)}.res-no{color:#ff8a80}
-  .badge{background:var(--red);color:#fff;border-radius:999px;padding:2px 9px;font-size:13px;margin-left:6px}
+  .mem{border-top:1px solid var(--line);padding:12px 0}.mem:first-of-type{border-top:0}
+  .row2{display:flex;gap:8px;align-items:center}.row2 .btn{flex:1 1 0;margin:0!important;width:auto!important}
+  .row2 select{flex:1 1 auto;min-width:0;width:auto!important;margin:0}.row2 .btn.sm{flex:0 0 auto;padding-left:14px;padding-right:14px}
+  .nBadge{display:inline-block;background:var(--red,#C8352A);color:#fff;border-radius:999px;padding:0 7px;font-size:12px;font-weight:800;margin-left:4px;line-height:18px}
+  .spin{width:42px;height:42px;border-radius:50%;border:4px solid #333;border-top-color:var(--gold);animation:gira 1s linear infinite;margin:10px auto}
+  @keyframes gira{to{transform:rotate(360deg)}}
 </style>
-</head>
-<body>
-<header class="top"><span class="belt" aria-hidden="true"></span><h1>OGAWA JIU-JITSU</h1></header>
-<main>
-  <span class="tag">Versão 2 · teste do acesso</span>
+<div id="nAuth">
+  <div class="logoTop"><span class="belt" aria-hidden="true"></span><b style="font-family:'Archivo Black',sans-serif;font-size:20px">OGAWA JIU-JITSU</b></div>
+  <span class="tag">Versão 2 · teste</span>
 
-  <!-- ENTRAR -->
-  <section id="tEntrar" class="hidden">
+  <section id="nCarregando" class="hidden"><div class="card mt" style="text-align:center"><div class="spin"></div><p class="muted">Carregando…</p></div></section>
+
+  <section id="nEntrar" class="hidden">
     <h2 class="h2" style="margin-top:12px">Entrar</h2>
-    <form class="card" id="fEntrar">
-      <label for="eEmail">E-mail</label><input id="eEmail" type="email" autocomplete="username" required>
-      <label for="eSenha">Senha</label><input id="eSenha" type="password" autocomplete="current-password" required>
+    <form class="card" id="nFEntrar">
+      <label for="nEmail">E-mail</label><input id="nEmail" type="email" autocomplete="username" required>
+      <label for="nSenha">Senha</label><input id="nSenha" type="password" autocomplete="current-password" required>
       <button class="btn mt" type="submit">Entrar</button>
-      <button class="lk" type="button" id="bEsqueci">Esqueci a senha</button>
+      <button class="lk" type="button" id="nEsqueci">Esqueci a senha</button>
     </form>
-    <div class="card">
-      <b>Ainda não tem acesso?</b>
-      <p class="muted">Professor da equipe: peça o seu acesso. A direção vai aprovar.</p>
-      <button class="btn alt" id="bIrPedir">Pedir acesso</button>
-    </div>
+    <div class="card"><b>Ainda não tem acesso?</b>
+      <p class="muted">Professor da equipe: peça o seu acesso. Depois avise o responsável pelo LINE.</p>
+      <button class="btn alt" id="nIrPedir" type="button">Pedir acesso</button></div>
   </section>
 
-  <!-- PEDIR ACESSO -->
-  <section id="tPedir" class="hidden">
+  <section id="nPedir" class="hidden">
     <h2 class="h2" style="margin-top:12px">Pedir acesso</h2>
-    <form class="card" id="fPedir">
-      <label for="pNome">Seu nome (como os alunos te chamam)</label><input id="pNome" required autocomplete="name">
-      <label for="pEmail">E-mail</label><input id="pEmail" type="email" required autocomplete="email">
-      <label for="pSenha">Crie uma senha (mínimo 6 letras ou números)</label><input id="pSenha" type="password" minlength="6" required autocomplete="new-password">
+    <form class="card" id="nFPedir">
+      <label for="nPNome">Seu nome (como os alunos te chamam)</label><input id="nPNome" required autocomplete="name">
+      <label for="nPEmail">E-mail</label><input id="nPEmail" type="email" required autocomplete="email">
+      <label for="nPSenha">Crie uma senha (mínimo 6 letras ou números)</label><input id="nPSenha" type="password" minlength="6" required autocomplete="new-password">
       <p class="muted">A senha é só sua. Ninguém da equipe precisa saber.</p>
-      <label>Dojo(s) onde você dá aula</label>
-      <div class="chk" id="pDojos"></div>
+      <label>Dojo(s) onde você dá aula</label><div class="chk" id="nPDojos"></div>
       <button class="btn mt" type="submit">Enviar pedido</button>
-      <button class="lk" type="button" id="bVoltar1">← Já tenho conta, quero entrar</button>
+      <button class="lk" type="button" id="nVoltar">← Já tenho conta, quero entrar</button>
     </form>
   </section>
 
-  <!-- AGUARDANDO -->
-  <section id="tAguardando" class="hidden">
-    <div class="card mt" style="text-align:center">
-      <div style="font-size:48px">⏳</div>
-      <h2 class="h2">Aguardando aprovação</h2>
-      <p>Seu pedido foi enviado, <b id="agNome"></b>.</p>
-      <p class="muted">Assim que a direção aprovar, esta tela muda sozinha.</p>
-      <button class="btn alt" data-sair>Sair</button>
-    </div>
+  <section id="nAguardando" class="hidden">
+    <div class="card mt" style="text-align:center"><div style="font-size:48px">⏳</div>
+      <h2 class="h2">Aguardando aprovação</h2><p>Seu pedido foi enviado, <b id="nAgNome"></b>.</p>
+      <p class="muted">Avise o responsável pelo LINE. Assim que ele aprovar, esta tela muda sozinha.</p>
+      <button class="btn alt" data-nsair type="button">Sair</button></div>
   </section>
 
-  <!-- SEM PEDIDO / REMOVIDO -->
-  <section id="tSemPedido" class="hidden">
-    <div class="card mt">
-      <h2 class="h2">Sem acesso</h2>
+  <section id="nSem" class="hidden">
+    <div class="card mt"><h2 class="h2">Sem acesso</h2>
       <p class="muted">Esta conta não tem acesso à equipe (o pedido foi recusado, removido ou ainda não foi feito).</p>
-      <button class="btn" id="bRepedir">Pedir acesso de novo</button>
-      <button class="btn alt" data-sair>Sair</button>
-    </div>
+      <button class="btn" id="nRepedir" type="button">Pedir acesso de novo</button>
+      <button class="btn alt" data-nsair type="button">Sair</button></div>
   </section>
 
-  <!-- APROVADO -->
-  <section id="tDentro" class="hidden">
-    <div class="card mt">
-      <div class="muted">Conectado como</div>
-      <h3 id="dNome" style="margin:4px 0"></h3>
-      <div><span class="pill ok" id="dPapel"></span> <span class="muted" id="dDojos"></span></div>
-      <div class="muted" id="dEmail" style="font-size:14px;margin-top:4px"></div>
-      <button class="btn alt mt" data-sair>Sair</button>
-    </div>
+  <div id="nMsg" class="mt"></div>
+</div>
 
-    <div id="gestao" class="hidden">
-      <div class="card">
-        <h3 class="h3">Pedidos de acesso <span class="badge hidden" id="nPend"></span></h3>
-        <div id="listaPend"></div>
-      </div>
-      <div class="card">
-        <h3 class="h3">Equipe com acesso</h3>
-        <div id="listaMem"></div>
-      </div>
-      <div class="card">
-        <h3 class="h3">Dojos da equipe</h3>
-        <div class="chk" id="cfgDojos"></div>
-        <div class="row2"><input id="novoDojo" placeholder="Novo dojo" aria-label="Novo dojo"><button class="btn dk" id="bAddDojo" type="button">+ Adicionar</button></div>
-      </div>
-    </div>
-
-    <div class="card">
-      <h3 class="h3">O que cada papel pode fazer</h3>
-      <p class="muted" style="font-size:13px">Dir. = Direção · Adm. = Administrativo · Sup. = Suporte técnico · Prof. = Professor · Rec. = Celular da recepção</p>
-      <div style="overflow-x:auto"><table class="perm" id="tabPerm"></table></div>
-    </div>
-
-    <div class="card">
-      <h3 class="h3">Teste de permissões</h3>
-      <p class="muted">Testa de verdade, no banco, o que esta conta consegue ler e gravar. Faça com a sua conta e com uma conta de professor de teste para comparar.</p>
-      <button class="btn dk" id="bTestar">Testar agora</button>
-      <div id="resTeste" class="mt"></div>
-    </div>
-  </section>
-
-  <div id="status" class="mt"></div>
-  <p class="muted center" style="margin-top:24px">Página de teste do acesso por login.<br>O app de verdade continua sendo a versão 1.</p>
-</main>
-
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, onAuthStateChanged, signOut, updateProfile } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-const firebaseConfig = {
-  apiKey: "AIzaSyCyQ-emtkUh99eBbGF3e6t0zTE1j-oVUic",
-  authDomain: "ogawa-teste.firebaseapp.com",
-  projectId: "ogawa-teste",
-  storageBucket: "ogawa-teste.firebasestorage.app",
-  messagingSenderId: "1045374316426",
-  appId: "1:1045374316426:web:c4e991a923f2ae2fb16273"
-};
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app); auth.languageCode = 'pt';
-const db = getFirestore(app);
-const ACAD = "ogawa";
-/* Conta do suporte técnico (dono do projeto de teste). No projeto oficial isto vira o ID da conta. */
-const DONOS = ["maruserosantosu@me.com"];
-const DOJOS_PADRAO = ["Handa", "Toyohashi", "Shizuoka"];
-
-const PAPEIS = {
-  direcao:  { nome: "Direção",          gestor: true },
-  admin:    { nome: "Administrativo",   gestor: true },
-  suporte:  { nome: "Suporte técnico",  gestor: true },
-  professor:{ nome: "Professor",        gestor: false },
-  recepcao: { nome: "Celular da recepção", gestor: false }
-};
-const PERM = [
-  ["Ler cartão e registrar presença", 1,1,1,1,1],
-  ["Ver alunos (nome, foto, faixa)",  1,1,1,1,0],
-  ["Telefones, aniversário, cuidados",1,1,1,"com contato",0],
-  ["Cadastrar e editar alunos",       1,1,1,"do seu dojo",0],
-  ["Pagamentos e bolsas",             1,1,0,"seus alunos",0],
-  ["Aprovar professores",             1,1,1,0,0],
-  ["Configurações e correções",       1,0,1,0,0]
-];
-
-const $ = s => document.querySelector(s);
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const msg = (t, ok) => { $('#status').innerHTML = t ? `<div class="msg ${ok ? 'ok' : 'wa'}">${t}</div>` : ''; };
-const telas = ['tEntrar','tPedir','tAguardando','tSemPedido','tDentro'];
-const mostrar = id => telas.forEach(t => $('#'+t).classList.toggle('hidden', t !== id));
-
-const ERROS = {
-  'auth/invalid-credential': 'E-mail ou senha errados.',
-  'auth/invalid-email': 'Esse e-mail não parece certo.',
-  'auth/user-not-found': 'Não existe conta com esse e-mail.',
-  'auth/wrong-password': 'Senha errada.',
-  'auth/email-already-in-use': 'Já existe uma conta com esse e-mail. Use "Entrar" (ou "Esqueci a senha").',
-  'auth/weak-password': 'Senha fraca: use pelo menos 6 letras ou números.',
-  'auth/too-many-requests': 'Muitas tentativas. Espere alguns minutos.',
-  'auth/network-request-failed': 'Sem internet ou conexão bloqueada.',
-  'permission-denied': 'Sem permissão para isso (as regras do banco bloquearam).'
-};
-const erro = e => ERROS[e.code] || ('Erro: ' + (e.code || e.message));
-
-const refMembro = uid => doc(db, 'academias', ACAD, 'membros', uid);
-const refConfig = doc(db, 'academias', ACAD, 'config', 'geral');
-let eu = null, meuDoc = null, unsubs = [], dojos = DOJOS_PADRAO.slice();
-
-function limparEscutas(){ unsubs.forEach(u => u()); unsubs = []; }
-const ehDono = u => !!(u && DONOS.includes((u.email || '').toLowerCase()));
-const gestor = () => !!(meuDoc && PAPEIS[meuDoc.papel] && PAPEIS[meuDoc.papel].gestor);
-
-async function carregarDojos(){
-  try { const c = await getDoc(refConfig); if (c.exists() && Array.isArray(c.data().dojos) && c.data().dojos.length) dojos = c.data().dojos; } catch(e) {}
-}
-function chkDojos(el, marcados, nome){
-  el.innerHTML = dojos.map(d => `<label><input type="checkbox" name="${nome}" value="${esc(d)}"${marcados.includes(d) ? ' checked' : ''}> ${esc(d)}</label>`).join('');
-}
-const lerChk = (el) => [...el.querySelectorAll('input:checked')].map(i => i.value);
-
-/* ---------- Estado do login ---------- */
-onAuthStateChanged(auth, async u => {
-  limparEscutas(); eu = u; meuDoc = null; msg('');
-  if (!u) { await carregarDojos(); mostrar('tEntrar'); return; }
-  // escuta o próprio cadastro: quando a direção aprova, a tela muda sozinha
-  unsubs.push(onSnapshot(refMembro(u.uid), async snap => {
-    if (!snap.exists()) {
-      if (ehDono(u)) { // primeira vez do suporte técnico: cria o próprio acesso
-        try { await setDoc(refMembro(u.uid), { nome: u.displayName || 'Suporte técnico', email: u.email, papel: 'suporte', dojos: [], criado: serverTimestamp(), aprovadoPor: 'automático (dono do projeto)' }); }
-        catch(e) { msg(erro(e)); }
-        return;
-      }
-      mostrar('tSemPedido'); return;
-    }
-    meuDoc = snap.data();
-    if (meuDoc.papel === 'pendente') { $('#agNome').textContent = meuDoc.nome || ''; mostrar('tAguardando'); return; }
-    await carregarDojos();
-    renderDentro();
-  }, e => msg(erro(e))));
-});
-
-/* ---------- Telas de entrada ---------- */
-$('#fEntrar').onsubmit = async e => {
-  e.preventDefault(); msg('Entrando…', true);
-  try { await signInWithEmailAndPassword(auth, $('#eEmail').value.trim(), $('#eSenha').value); msg(''); }
-  catch (x) { msg(erro(x)); }
-};
-$('#bEsqueci').onclick = async () => {
-  const em = $('#eEmail').value.trim();
-  if (!em) { msg('Escreva o seu e-mail no campo acima e toque de novo em "Esqueci a senha".'); return; }
-  try { await sendPasswordResetEmail(auth, em); msg('Enviamos um e-mail para ' + esc(em) + ' com o link para criar uma senha nova. Veja também a caixa de spam.', true); }
-  catch (x) { msg(erro(x)); }
-};
-$('#bIrPedir').onclick = () => { chkDojos($('#pDojos'), [], 'pd'); mostrar('tPedir'); msg(''); };
-$('#bVoltar1').onclick = () => { mostrar('tEntrar'); msg(''); };
-$('#fPedir').onsubmit = async e => {
-  e.preventDefault();
-  const nome = $('#pNome').value.trim(), ds = lerChk($('#pDojos'));
-  if (!ds.length) { msg('Marque pelo menos um dojo.'); return; }
-  msg('Enviando…', true);
-  try {
-    const cred = await createUserWithEmailAndPassword(auth, $('#pEmail').value.trim(), $('#pSenha').value);
-    try { await updateProfile(cred.user, { displayName: nome }); } catch(_) {}
-    await setDoc(refMembro(cred.user.uid), { nome, email: cred.user.email, papel: 'pendente', dojos: ds, criado: serverTimestamp() });
-    msg('');
-  } catch (x) { msg(erro(x)); }
-};
-$('#bRepedir').onclick = async () => {
-  if (!eu) return;
-  const nome = eu.displayName || prompt('Seu nome:') || '';
-  try { await setDoc(refMembro(eu.uid), { nome, email: eu.email, papel: 'pendente', dojos: [], criado: serverTimestamp() }); }
-  catch (x) { msg(erro(x)); }
-};
-document.querySelectorAll('[data-sair]').forEach(b => b.onclick = () => signOut(auth));
-
-/* ---------- Dentro (aprovado) ---------- */
-function renderDentro(){
-  mostrar('tDentro');
-  $('#dNome').textContent = meuDoc.nome || eu.email;
-  $('#dPapel').textContent = (PAPEIS[meuDoc.papel] || {}).nome || meuDoc.papel;
-  $('#dDojos').textContent = (meuDoc.dojos || []).length ? '· ' + meuDoc.dojos.join(', ') : (gestor() ? '· todos os dojos' : '');
-  $('#dEmail').textContent = eu.email;
-  // tabela de permissões
-  const cols = ['direcao','admin','suporte','professor','recepcao'];
-  $('#tabPerm').innerHTML = `<tr><th></th>${cols.map(c => `<th${c===meuDoc.papel?' style="color:var(--gold)"':''}>${({direcao:'Dir.',admin:'Adm.',suporte:'Sup.',professor:'Prof.',recepcao:'Rec.'})[c]}</th>`).join('')}</tr>` +
-    PERM.map(r => `<tr><td>${r[0]}</td>${r.slice(1).map(v => `<td>${v===1?'✓':v===0?'—':`<small>${v}</small>`}</td>`).join('')}</tr>`).join('');
-  $('#gestao').classList.toggle('hidden', !gestor());
-  if (gestor() && !unsubs.gest) {
-    unsubs.gest = true;
-    unsubs.push(onSnapshot(collection(db, 'academias', ACAD, 'membros'), snap => {
-      const todos = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-      renderPendentes(todos.filter(m => m.papel === 'pendente'));
-      renderMembros(todos.filter(m => m.papel !== 'pendente'));
-    }, e => msg(erro(e))));
-    renderCfgDojos();
-  }
-}
-
-function opcoesPapel(sel){
-  return Object.entries(PAPEIS).map(([k, p]) => `<option value="${k}"${k===sel?' selected':''}>${p.nome}</option>`).join('');
-}
-function renderPendentes(l){
-  $('#nPend').textContent = l.length; $('#nPend').classList.toggle('hidden', !l.length);
-  $('#listaPend').innerHTML = l.length ? l.map(m => `<div class="mem" data-uid="${esc(m.id)}">
-      <div class="mtop"><div><div class="n">${esc(m.nome)}</div><div class="muted">${esc(m.email)}</div></div><span class="pill wa">Aguardando</span></div>
-      <label>Papel</label><select data-papel>${opcoesPapel('professor')}</select>
-      <label>Dojos</label><div class="chk" data-dojos></div>
-      <div class="row2 mt"><button class="btn" data-aprovar>Aprovar</button><button class="btn alt" data-recusar>Recusar</button></div>
-    </div>`).join('') : '<p class="muted">Nenhum pedido agora.</p>';
-  l.forEach(m => {
-    const el = $(`#listaPend [data-uid="${CSS.escape(m.id)}"]`);
-    chkDojos(el.querySelector('[data-dojos]'), m.dojos || [], 'd' + m.id);
-    el.querySelector('[data-aprovar]').onclick = async () => {
-      const papel = el.querySelector('[data-papel]').value, ds = lerChk(el.querySelector('[data-dojos]'));
-      if (!PAPEIS[papel].gestor && papel !== 'recepcao' && !ds.length) { msg('Marque pelo menos um dojo para o professor.'); return; }
-      try { await updateDoc(refMembro(m.id), { papel, dojos: ds, aprovadoPor: meuDoc.nome || eu.email, aprovadoEm: serverTimestamp() }); msg(esc(m.nome) + ' aprovado(a) como ' + PAPEIS[papel].nome + '.', true); }
-      catch (x) { msg(erro(x)); }
-    };
-    el.querySelector('[data-recusar]').onclick = async () => {
-      if (!confirm('Recusar o pedido de ' + m.nome + '?')) return;
-      try { await deleteDoc(refMembro(m.id)); msg('Pedido recusado.', true); } catch (x) { msg(erro(x)); }
-    };
-  });
-}
-function renderMembros(l){
-  l.sort((a, b) => (a.nome || '').localeCompare(b.nome || '', 'pt'));
-  $('#listaMem').innerHTML = l.map(m => `<div class="mem" data-uid="${esc(m.id)}">
-      <div class="mtop"><div><div class="n">${esc(m.nome)}${m.id === eu.uid ? ' (você)' : ''}</div><div class="muted">${esc(m.email)}</div>
-        <div class="muted">${(m.dojos || []).length ? esc(m.dojos.join(', ')) : 'todos os dojos'}${m.aprovadoPor ? ' · aprovado por ' + esc(m.aprovadoPor) : ''}</div></div>
-        <span class="pill pp">${esc((PAPEIS[m.papel] || {}).nome || m.papel)}</span></div>
-      ${m.id === eu.uid ? '' : `<div class="row2 mt"><select data-papel aria-label="Mudar papel">${opcoesPapel(m.papel)}</select><button class="btn alt sm" data-remover>Remover</button></div>`}
-    </div>`).join('') || '<p class="muted">Ninguém ainda.</p>';
-  l.forEach(m => {
-    if (m.id === eu.uid) return;
-    const el = $(`#listaMem [data-uid="${CSS.escape(m.id)}"]`);
-    el.querySelector('[data-papel]').onchange = async ev => {
-      try { await updateDoc(refMembro(m.id), { papel: ev.target.value }); msg('Papel de ' + esc(m.nome) + ' mudado para ' + PAPEIS[ev.target.value].nome + '.', true); }
-      catch (x) { msg(erro(x)); }
-    };
-    el.querySelector('[data-remover]').onclick = async () => {
-      if (!confirm('Remover o acesso de ' + m.nome + '? Ele(a) perde o acesso na hora.')) return;
-      try { await deleteDoc(refMembro(m.id)); msg('Acesso de ' + esc(m.nome) + ' removido.', true); } catch (x) { msg(erro(x)); }
-    };
-  });
-}
-function renderCfgDojos(){
-  $('#cfgDojos').innerHTML = dojos.map((d, i) => `<label>${esc(d)} <button type="button" class="lk" data-del="${i}" aria-label="Tirar ${esc(d)}" style="padding:0">×</button></label>`).join('');
-  document.querySelectorAll('#cfgDojos [data-del]').forEach(b => b.onclick = async () => {
-    const d = dojos[+b.dataset.del]; if (!confirm('Tirar o dojo ' + d + '?')) return;
-    await salvarDojos(dojos.filter(x => x !== d));
-  });
-}
-async function salvarDojos(nova){
-  try { await setDoc(refConfig, { dojos: nova }, { merge: true }); dojos = nova; renderCfgDojos(); msg('Dojos salvos.', true); }
-  catch (x) { msg(erro(x)); }
-}
-$('#bAddDojo').onclick = () => { const v = $('#novoDojo').value.trim(); if (!v || dojos.includes(v)) return; $('#novoDojo').value = ''; salvarDojos([...dojos, v]); };
-
-/* ---------- Teste de permissões (de verdade, no banco) ---------- */
-$('#bTestar').onclick = async () => {
-  const out = [];
-  const t = async (nome, fn) => { try { await fn(); out.push([nome, true]); } catch (e) { out.push([nome, false, e.code]); } };
-  $('#resTeste').innerHTML = '<p class="muted">Testando…</p>';
-  await t('Gravar e ler um teste', async () => { const r = doc(db, 'academias', ACAD, 'testes', eu.uid); await setDoc(r, { quando: serverTimestamp(), por: eu.email }); await getDoc(r); });
-  await t('Ver a lista da equipe', async () => { const { getDocs } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"); await getDocs(collection(db, 'academias', ACAD, 'membros')); });
-  await t('Mudar o próprio papel (deve ser bloqueado para professor)', async () => { await updateDoc(refMembro(eu.uid), { papel: meuDoc.papel }); });
-  await t('Mudar os dojos da equipe', async () => { await setDoc(refConfig, { dojos }, { merge: true }); });
-  $('#resTeste').innerHTML = `<div class="muted" style="margin-bottom:6px">Papel: <b>${esc((PAPEIS[meuDoc.papel]||{}).nome)}</b></div>` +
-    out.map(([n, ok, c]) => `<div>${ok ? '<span class="res-ok">✓ Conseguiu</span>' : '<span class="res-no">✕ Bloqueado</span>'} · ${n}${c && c !== 'permission-denied' ? ' <small>(' + esc(c) + ')</small>' : ''}</div>`).join('') +
-    `<p class="muted mt">Esperado para professor: só o primeiro ✓. Para direção e suporte: todos ✓.</p>`;
-};
-</script>
+<script type="module" src="nuvem.js"></script>
 </body>
 </html>
