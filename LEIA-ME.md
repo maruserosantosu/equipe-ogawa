@@ -43,6 +43,13 @@ A fazer na versão 2 (dados na nuvem, Firebase):
 - [ ] Login de cada professor e dados compartilhados entre os dojos
 - [ ] Separar cada academia (para poder oferecer a outras equipes no futuro)
 - [ ] Permissões: direção, professor e celular só de leitura
+- [ ] Acesso por login (proposta de 10/12/2026):
+  - Cada pessoa cria a própria conta (e-mail e senha que só ela sabe). Ninguém passa senha para ninguém.
+  - O professor pede acesso e fica "aguardando aprovação".
+  - A direção (Gustavo ou Cris) aprova no app e escolhe o papel e os dojos.
+  - Papéis: Direção (Gustavo), Administrativo (Cris), Suporte técnico (Maru), Professor e Celular da recepção.
+  - "Esqueci a senha" por e-mail, sem depender do Gustavo.
+  - Remover professor ou bloquear um celular perdido com um toque.
 - [ ] Funcionar sem internet e enviar depois
 - [ ] Importar a cópia (backup) da versão 1
 - [ ] Presença sem cartão (buscar pelo nome ou pela foto)
