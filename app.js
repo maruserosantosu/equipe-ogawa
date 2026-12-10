@@ -53,6 +53,11 @@ function telLink(c){const t=String(c||'').replace(/[^\d+]/g,'');return t.length>
 function pronto(a){return desdeGrau(a)>=meta(a)}
 function onde(a){const c=treinos(a);if(!c.length)return 'Ainda sem treinos';const m={};c.forEach(x=>m[x.dojo]=(m[x.dojo]||0)+1);
   return Object.entries(m).sort((x,y)=>y[1]-x[1]).map(([d,n])=>esc(d)+' '+Math.round(n*100/c.length)+'%').join(' · ')}
+/* Quem pode ver os dados pessoais (telefones, nascimento/aniversário, cuidados):
+   direção, o professor responsável e quem já deu aula para o aluno nos últimos 12 meses
+   (a presença registrada por ele conta como contato; vale também aula particular). */
+function temContato(a){if(me.papel==='lider'||verTudo(a))return true;const eu=norm(me.nome||'');if(!eu)return false;const lim=Date.now()-365*DAY;
+  return D.checks.some(c=>c.sid===a.id&&c.ts>lim&&c.por&&norm(c.por)===eu)||D.part.some(p=>p.alunos.includes(a.id)&&p.ts>lim&&norm(p.prof||'')===eu)}
 function verTudo(a){return me.papel==='lider'||(me.papel==='resp'&&a.prof&&norm(a.prof)===norm(me.nome))}
 function pag(a){
   if(verTudo(a))return a.pag==='pend'?'<span class="pill wa">Pagamento pendente</span>':a.pag==='bolsa'?'<span class="pill ok">Bolsista</span>':'<span class="pill ok">Pagamento em dia</span>';
@@ -237,7 +242,7 @@ let VISTA='nome';try{VISTA=localStorage.getItem('eo_vista')||'nome'}catch(e){}
 const ORDEM_FX=[...FAIXAS.kids.map(f=>'kids|'+f),...FAIXAS.adulto.map(f=>'adulto|'+f)];
 function liHTML(a){return `<div class="li" data-id="${esc(a.id)}" tabindex="0" role="button">${a.foto?`<img class="av" src="${a.foto}" alt="" style="border-color:${COR[a.faixa]||'#ccc'}">`:`<span class="sw" style="background:${COR[a.faixa]||'#ccc'}"></span>`}
   <div><div class="n">${esc(a.nome)}</div><div class="muted">Nº ${esc(pad(a.num))} · ${VISTA==='dojo'?esc(a.faixa)+(a.graus?' · '+a.graus+' grau(s)':''):esc(a.dojo)}</div></div>
-  <div class="r">${desdeGrau(a)}/${meta(a)}<br>${a.cuidado?'<span class="pill wa" title="Atenção no treino">⚠️</span> ':''}${diasNiver(a)===0?'<span class="pill">🎂 Hoje</span> ':''}${pronto(a)?'<span class="pill wa">Grau</span>':sumido(a)?'<span class="pill wa">Sumido</span>':''}</div></div>`}
+  <div class="r">${desdeGrau(a)}/${meta(a)}<br>${a.cuidado&&temContato(a)?'<span class="pill wa" title="Atenção no treino">⚠️</span> ':''}${diasNiver(a)===0&&temContato(a)?'<span class="pill">🎂 Hoje</span> ':''}${pronto(a)?'<span class="pill wa">Grau</span>':sumido(a)?'<span class="pill wa">Sumido</span>':''}</div></div>`}
 function grupoHTML(tit,cor,l){return `<div class="grp"><div class="grpT">${cor?`<span class="sw" style="background:${cor}"></span>`:''}<b>${tit}</b><span class="muted">${l.length}</span></div>${l.map(liHTML).join('')}</div>`}
 function passos(){const p1=D.cfg.dojos.length>0,p2=!!(me.nome&&me.dojo),p3=D.alunos.some(a=>!a.ex);
   if(p1&&p2&&p3){$('#passos').innerHTML='';return}
@@ -355,17 +360,18 @@ function abrir(id,aviso){
   const v=$('#v-aluno');
   v.innerHTML=`<button class="btn alt sm" id="back">← Voltar</button>
   ${aviso?`<div class="msg ok mt">${esc(aviso)}</div>`:''}
-  <div class="card mt">${fotoHTML(a,'fotoG')}<div class="muted">Nº ${esc(pad(a.num))} · ${idTxt(a)}${a.cat==='kids'?'Criança':'Adulto'}</div><h2 style="font-size:28px;margin:4px 0">${esc(a.nome)}</h2>${cuidHTML(a)}${(()=>{const dn=diasNiver(a);return dn===0?'<div class="niver">🎂 Hoje é aniversário! '+idade(a)+' anos</div>':a.nasc?'<div class="muted">Aniversário: '+new Date(a.nasc).getDate()+'/'+(new Date(a.nasc).getMonth()+1)+(dn<=7?' · em '+dn+' dia(s)':'')+'</div>':''})()}${beltBar(a)}
+  <div class="card mt">${fotoHTML(a,'fotoG')}<div class="muted">Nº ${esc(pad(a.num))} · ${temContato(a)?idTxt(a):''}${a.cat==='kids'?'Criança':'Adulto'}</div><h2 style="font-size:28px;margin:4px 0">${esc(a.nome)}</h2>${temContato(a)?cuidHTML(a):''}${(()=>{if(!temContato(a))return '';const dn=diasNiver(a);return dn===0?'<div class="niver">🎂 Hoje é aniversário! '+idade(a)+' anos</div>':a.nasc?'<div class="muted">Aniversário: '+new Date(a.nasc).getDate()+'/'+(new Date(a.nasc).getMonth()+1)+(dn<=7?' · em '+dn+' dia(s)':'')+'</div>':''})()}${beltBar(a)}
   <div>Faixa ${esc(a.faixa)} · ${esc(a.graus)} grau(s)${a.faixaDesde?' · nesta faixa desde '+dmy(a.faixaDesde):''}</div>
-  <div class="muted">Responsável: ${esc(a.prof)} · ${esc(a.dojo)}${a.cont&&me.papel!=='outro'?' · '+esc(a.cont):''}</div>
+  <div class="muted">Responsável: ${esc(a.prof)} · ${esc(a.dojo)}${a.cont&&temContato(a)?' · '+esc(a.cont):''}</div>
   <div class="prog"><i style="width:${Math.min(100,n*100/m)}%"></i></div><div><b>${n} de ${m}</b> treinos desde o último grau</div>
   ${pend.length?`<div class="muted">+ ${pend.length} aula(s) particular(es) aguardando aprovação</div>`:''}
   <div class="muted">Onde treina: ${onde(a)}</div>${pag(a)}
   <div class="muted">Último treino: <b>${ultimo(a)?haDias(semTreino(a))+' ('+dmy(ultimo(a))+')':'nenhum ainda'}</b>${sumido(a)?' · <span class="pill wa">Sumido</span>':inativo(a)?' · <span class="pill wa">Inativo</span>':''}</div>
   ${a.motivo?`<div class="muted">Motivo de ausência anotado: ${esc(a.motivo)}</div>`:''}
   ${a.pag==='bolsa'&&verTudo(a)?`<div class="muted">Bolsa desde ${a.bolsaDesde?dmy(a.bolsaDesde):'—'}${a.bolsaAte?' até '+dmy(a.bolsaAte):''}${a.bolsaMotivo?' · '+esc(a.bolsaMotivo):''}</div>`:''}
-  ${a.cont&&me.papel!=='outro'&&telLink(a.cont)?`<a class="btn dk" href="${telLink(a.cont)}">Ligar para ${esc(a.cont)}</a>`:''}
-  ${a.emTel?`<div class="emgBox"><b>🚨 Emergência</b><div>${esc(a.emNome||'Responsável')} · ${esc(a.emTel)}</div>${telLink(a.emTel)?`<a class="btn" href="${telLink(a.emTel)}">Ligar para emergência</a>`:''}</div>`:''}
+  ${a.cont&&temContato(a)&&telLink(a.cont)?`<a class="btn dk" href="${telLink(a.cont)}">Ligar para ${esc(a.cont)}</a>`:''}
+  ${!temContato(a)?'<p class="muted">🔒 Telefones, aniversário e cuidados aparecem só para a direção, o professor responsável e quem já deu aula para este aluno.</p>':''}
+  ${a.emTel&&temContato(a)?`<div class="emgBox"><b>🚨 Emergência</b><div>${esc(a.emNome||'Responsável')} · ${esc(a.emTel)}</div>${telLink(a.emTel)?`<a class="btn" href="${telLink(a.emTel)}">Ligar para emergência</a>`:''}</div>`:''}
   ${pronto(a)&&me.papel!=='outro'?`<button class="btn" id="grau">${ult?'Trocar para a próxima faixa':'Dar o '+(+a.graus+1)+'º grau'}</button>${ult?'<p class="muted">Confira o tempo mínimo na faixa (regras da IBJJF) antes de trocar.</p>':''}`:''}
   ${me.papel!=='outro'?'<button class="btn alt" id="edit">Editar dados</button>':''}</div>
   <div class="card"><h3 class="h3">Cartão</h3><img class="cimg" id="cimg" alt="Cartão com QR Code do aluno nº ${esc(pad(a.num))}">
@@ -558,9 +564,9 @@ function avisosHTML(){
       if(+a.graus>=4)it.push({o:1,ic:'🎖️',t:'Hora de trocar de faixa',s:esc(a.nome)+' · '+esc(a.faixa)+' com 4 graus · confira o tempo mínimo da IBJJF',id:a.id,c:'gold'});
       else it.push({o:2,ic:'🥋',t:'Pronto para o grau',s:esc(a.nome)+' completou '+desdeGrau(a)+' de '+meta(a)+' treinos',id:a.id,c:'gold'});
     }
-    {const dn=diasNiver(a);if(dn!==null&&dn<=7&&!inativo(a)){const nd=new Date(a.nasc),ida=idade(a)+(dn?1:0);
+    {const dn=diasNiver(a);if(dn!==null&&dn<=7&&!inativo(a)&&temContato(a)){const nd=new Date(a.nasc),ida=idade(a)+(dn?1:0);
       it.push({o:dn?3:-1,ic:'🎂',t:dn?'Aniversário em '+dn+' dia(s) · '+nd.getDate()+'/'+(nd.getMonth()+1):'Aniversário hoje',s:esc(a.nome)+' · '+esc(a.dojo)+' · faz '+ida+' anos',id:a.id,c:'gold'})}}
-    if(sumido(a))it.push({o:0,d:semTreino(a),ic:'⚠️',t:'Sem treinar '+haDias(semTreino(a)),s:esc(a.nome)+' · '+esc(a.dojo)+(a.motivo?' · motivo: '+esc(a.motivo):''),id:a.id,c:'red',tel:me.papel!=='outro'?telLink(a.cont):''});
+    if(sumido(a))it.push({o:0,d:semTreino(a),ic:'⚠️',t:'Sem treinar '+haDias(semTreino(a)),s:esc(a.nome)+' · '+esc(a.dojo)+(a.motivo?' · motivo: '+esc(a.motivo):''),id:a.id,c:'red',tel:temContato(a)?telLink(a.cont):''});
   });
   if(!it.length)return `<div class="card"><h3 class="h3">Avisos</h3><p class="muted">Nenhum aviso agora. Aniversários da semana, alunos prontos para o grau e quem sumiu do treino aparecem aqui.</p></div>`;
   it.sort((x,y)=>x.o-y.o||(y.d||0)-(x.d||0));
