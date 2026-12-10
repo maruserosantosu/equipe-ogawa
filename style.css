@@ -170,3 +170,9 @@ details summary{cursor:pointer;padding:6px 0}
 .chip button{border:0;background:#3a2a2a;color:#fff;width:26px;height:26px;border-radius:50%;font-size:16px;line-height:1}
 details.mais{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:8px 12px}
 details.mais summary{font-weight:700;cursor:pointer;padding:4px 0}
+
+/* Aniversário e emergência */
+.niver{background:#3A2E14;color:var(--gold);border-radius:12px;padding:10px 14px;font-weight:800;font-size:18px;text-align:center;margin:6px 0}
+.sub.emg{border-left:3px solid var(--red);margin-top:12px}
+.emgBox{border:2px solid var(--red);border-radius:14px;padding:12px;margin:12px 0}
+.emgBox .btn{margin-top:8px}

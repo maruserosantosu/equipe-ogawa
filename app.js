@@ -176,7 +176,7 @@ function mostrar(a,titulo,novo){
   const n=desdeGrau(a),m=meta(a),falta=Math.max(0,m-n);
   $('#res').innerHTML=`<div class="res"><div class="hd ${novo?'ok':'wa'}">${novo?'✓':'!'} ${esc(titulo)}</div><div class="bd">
   <div class="muted">${esc(me.dojo)} · ${hm(Date.now())} · Nº ${esc(pad(a.num))}</div>
-  ${fotoHTML(a,'fotoG')}<h3 class="nm">${esc(a.nome)}</h3>
+  ${fotoHTML(a,'fotoG')}${diasNiver(a)===0?`<div class="niver">🎂 Hoje é aniversário! ${idade(a)} anos</div>`:''}<h3 class="nm">${esc(a.nome)}</h3>
   <div>${idTxt(a)}${a.cat==='kids'?'Criança':'Adulto'}${a.dojo!==me.dojo?' · <span class="pill wa">Visitante de '+esc(a.dojo)+'</span>':''}</div>${beltBar(a)}
   <div>Faixa ${esc(a.faixa)} · ${esc(a.graus)} grau(s)</div>
   <div class="muted">Responsável: ${esc(a.prof)} · ${esc(a.dojo)}</div>
@@ -237,7 +237,7 @@ let VISTA='nome';try{VISTA=localStorage.getItem('eo_vista')||'nome'}catch(e){}
 const ORDEM_FX=[...FAIXAS.kids.map(f=>'kids|'+f),...FAIXAS.adulto.map(f=>'adulto|'+f)];
 function liHTML(a){return `<div class="li" data-id="${esc(a.id)}" tabindex="0" role="button">${a.foto?`<img class="av" src="${a.foto}" alt="" style="border-color:${COR[a.faixa]||'#ccc'}">`:`<span class="sw" style="background:${COR[a.faixa]||'#ccc'}"></span>`}
   <div><div class="n">${esc(a.nome)}</div><div class="muted">Nº ${esc(pad(a.num))} · ${VISTA==='dojo'?esc(a.faixa)+(a.graus?' · '+a.graus+' grau(s)':''):esc(a.dojo)}</div></div>
-  <div class="r">${desdeGrau(a)}/${meta(a)}<br>${pronto(a)?'<span class="pill wa">Grau</span>':sumido(a)?'<span class="pill wa">Sumido</span>':''}</div></div>`}
+  <div class="r">${desdeGrau(a)}/${meta(a)}<br>${diasNiver(a)===0?'<span class="pill">🎂 Hoje</span> ':''}${pronto(a)?'<span class="pill wa">Grau</span>':sumido(a)?'<span class="pill wa">Sumido</span>':''}</div></div>`}
 function grupoHTML(tit,cor,l){return `<div class="grp"><div class="grpT">${cor?`<span class="sw" style="background:${cor}"></span>`:''}<b>${tit}</b><span class="muted">${l.length}</span></div>${l.map(liHTML).join('')}</div>`}
 function passos(){const p1=D.cfg.dojos.length>0,p2=!!(me.nome&&me.dojo),p3=D.alunos.some(a=>!a.ex);
   if(p1&&p2&&p3){$('#passos').innerHTML='';return}
@@ -277,6 +277,9 @@ function fotoPrev(d){$('#nFotoPrev').innerHTML=d?`<img src="${d}" alt="Foto do a
 $('#nFoto').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{fotoNova=await reduzirFoto(f);fotoPrev(fotoNova);toast('Foto pronta: '+Math.round(fotoNova.length*0.75/1024)+' KB')}catch(x){toast('Não consegui ler essa foto. Tente outra.',true)}e.target.value=''};
 $('#nFotoDel').onclick=()=>{fotoNova=null;fotoPrev(null)};
 function idade(a){if(!a.nasc)return null;const n=new Date(a.nasc),h=new Date();let i=h.getFullYear()-n.getFullYear();if(h.getMonth()<n.getMonth()||(h.getMonth()===n.getMonth()&&h.getDate()<n.getDate()))i--;return i>=0&&i<120?i:null}
+/* dias até o próximo aniversário (0 = hoje); null sem data */
+function diasNiver(a){if(!a.nasc)return null;const n=new Date(a.nasc),h=new Date();const hoje=new Date(h.getFullYear(),h.getMonth(),h.getDate());
+  let p=new Date(h.getFullYear(),n.getMonth(),n.getDate());if(p<hoje)p=new Date(h.getFullYear()+1,n.getMonth(),n.getDate());return Math.round((p-hoje)/DAY)}
 function idTxt(a){const i=idade(a);return i===null?'':i+' anos · '}
 function fotoHTML(a,cls){return a.foto?`<img class="${cls}" src="${a.foto}" alt="Foto de ${esc(a.nome)}">`:''}
 function formNovo(a){
@@ -284,7 +287,7 @@ function formNovo(a){
   opts($('#nDojo'),D.cfg.dojos,a?a.dojo:me.dojo);
   $('#nCat').value=a?a.cat:'kids';opts($('#nFaixa'),FAIXAS[$('#nCat').value],a?a.faixa:'Branca');
   fotoNova=undefined;fotoPrev(a&&a.foto);$('#nNasc').value=a&&a.nasc?isoDay(a.nasc):'';
-  $('#nNome').value=a?a.nome:'';$('#nGraus').value=a?a.graus:0;$('#nPag').value=a?a.pag:'dia';$('#nProf').value=a?a.prof:me.nome;$('#nCont').value=a?a.cont||'':'';
+  $('#nNome').value=a?a.nome:'';$('#nGraus').value=a?a.graus:0;$('#nPag').value=a?a.pag:'dia';$('#nProf').value=a?a.prof:me.nome;$('#nCont').value=a?a.cont||'':'';$('#nEmNome').value=a?a.emNome||'':'';$('#nEmTel').value=a?a.emTel||'':'';
   $('#nFaixaDesde').value=isoDay(a&&a.faixaDesde?a.faixaDesde:Date.now());
   $('#nBDe').value=a&&a.bolsaDesde?isoDay(a.bolsaDesde):isoDay(Date.now());$('#nBAte').value=a&&a.bolsaAte?isoDay(a.bolsaAte):'';$('#nBMot').value=a?a.bolsaMotivo||'':'';
   $('#bolsaBox').classList.toggle('hidden',$('#nPag').value!=='bolsa');
@@ -307,7 +310,7 @@ $('#fNovo').onsubmit=e=>{
   const fd=$('#nFaixaDesde').value?new Date($('#nFaixaDesde').value+'T12:00').getTime():Date.now();
   const day=v=>v?new Date(v+'T12:00').getTime():0;
   const a={...base,nome,cat:$('#nCat').value,faixa:$('#nFaixa').value,graus:+$('#nGraus').value,pag:$('#nPag').value,dojo:$('#nDojo').value,prof:$('#nProf').value.trim()||me.nome||'',cont:$('#nCont').value.trim(),faixaDesde:fd,upd:Date.now()};
-  a.nasc=day($('#nNasc').value)||0;if(fotoNova!==undefined){if(fotoNova)a.foto=fotoNova;else delete a.foto}
+  a.nasc=day($('#nNasc').value)||0;a.emNome=$('#nEmNome').value.trim();a.emTel=$('#nEmTel').value.trim();if(fotoNova!==undefined){if(fotoNova)a.foto=fotoNova;else delete a.foto}
   if(a.pag==='bolsa'){a.bolsaDesde=day($('#nBDe').value)||Date.now();a.bolsaAte=day($('#nBAte').value);a.bolsaMotivo=$('#nBMot').value.trim()}
   const i=D.alunos.findIndex(x=>x.id===a.id);if(i>=0)D.alunos[i]=a;else D.alunos.push(a);
   if(save())abrir(a.id,editId?'Dados atualizados.':'Cadastro salvo. O cartão está pronto abaixo.');
@@ -350,7 +353,7 @@ function abrir(id,aviso){
   const v=$('#v-aluno');
   v.innerHTML=`<button class="btn alt sm" id="back">← Voltar</button>
   ${aviso?`<div class="msg ok mt">${esc(aviso)}</div>`:''}
-  <div class="card mt">${fotoHTML(a,'fotoG')}<div class="muted">Nº ${esc(pad(a.num))} · ${idTxt(a)}${a.cat==='kids'?'Criança':'Adulto'}</div><h2 style="font-size:28px;margin:4px 0">${esc(a.nome)}</h2>${beltBar(a)}
+  <div class="card mt">${fotoHTML(a,'fotoG')}<div class="muted">Nº ${esc(pad(a.num))} · ${idTxt(a)}${a.cat==='kids'?'Criança':'Adulto'}</div><h2 style="font-size:28px;margin:4px 0">${esc(a.nome)}</h2>${(()=>{const dn=diasNiver(a);return dn===0?'<div class="niver">🎂 Hoje é aniversário! '+idade(a)+' anos</div>':a.nasc?'<div class="muted">Aniversário: '+new Date(a.nasc).getDate()+'/'+(new Date(a.nasc).getMonth()+1)+(dn<=7?' · em '+dn+' dia(s)':'')+'</div>':''})()}${beltBar(a)}
   <div>Faixa ${esc(a.faixa)} · ${esc(a.graus)} grau(s)${a.faixaDesde?' · nesta faixa desde '+dmy(a.faixaDesde):''}</div>
   <div class="muted">Responsável: ${esc(a.prof)} · ${esc(a.dojo)}${a.cont&&me.papel!=='outro'?' · '+esc(a.cont):''}</div>
   <div class="prog"><i style="width:${Math.min(100,n*100/m)}%"></i></div><div><b>${n} de ${m}</b> treinos desde o último grau</div>
@@ -360,6 +363,7 @@ function abrir(id,aviso){
   ${a.motivo?`<div class="muted">Motivo de ausência anotado: ${esc(a.motivo)}</div>`:''}
   ${a.pag==='bolsa'&&verTudo(a)?`<div class="muted">Bolsa desde ${a.bolsaDesde?dmy(a.bolsaDesde):'—'}${a.bolsaAte?' até '+dmy(a.bolsaAte):''}${a.bolsaMotivo?' · '+esc(a.bolsaMotivo):''}</div>`:''}
   ${a.cont&&me.papel!=='outro'&&telLink(a.cont)?`<a class="btn dk" href="${telLink(a.cont)}">Ligar para ${esc(a.cont)}</a>`:''}
+  ${a.emTel?`<div class="emgBox"><b>🚨 Emergência</b><div>${esc(a.emNome||'Responsável')} · ${esc(a.emTel)}</div>${telLink(a.emTel)?`<a class="btn" href="${telLink(a.emTel)}">Ligar para emergência</a>`:''}</div>`:''}
   ${pronto(a)&&me.papel!=='outro'?`<button class="btn" id="grau">${ult?'Trocar para a próxima faixa':'Dar o '+(+a.graus+1)+'º grau'}</button>${ult?'<p class="muted">Confira o tempo mínimo na faixa (regras da IBJJF) antes de trocar.</p>':''}`:''}
   ${me.papel!=='outro'?'<button class="btn alt" id="edit">Editar dados</button>':''}</div>
   <div class="card"><h3 class="h3">Cartão</h3><img class="cimg" id="cimg" alt="Cartão com QR Code do aluno nº ${esc(pad(a.num))}">
@@ -552,9 +556,11 @@ function avisosHTML(){
       if(+a.graus>=4)it.push({o:1,ic:'🎖️',t:'Hora de trocar de faixa',s:esc(a.nome)+' · '+esc(a.faixa)+' com 4 graus · confira o tempo mínimo da IBJJF',id:a.id,c:'gold'});
       else it.push({o:2,ic:'🥋',t:'Pronto para o grau',s:esc(a.nome)+' completou '+desdeGrau(a)+' de '+meta(a)+' treinos',id:a.id,c:'gold'});
     }
+    {const dn=diasNiver(a);if(dn!==null&&dn<=7&&!inativo(a)){const nd=new Date(a.nasc),ida=idade(a)+(dn?1:0);
+      it.push({o:dn?3:-1,ic:'🎂',t:dn?'Aniversário em '+dn+' dia(s) · '+nd.getDate()+'/'+(nd.getMonth()+1):'Aniversário hoje',s:esc(a.nome)+' · '+esc(a.dojo)+' · faz '+ida+' anos',id:a.id,c:'gold'})}}
     if(sumido(a))it.push({o:0,d:semTreino(a),ic:'⚠️',t:'Sem treinar '+haDias(semTreino(a)),s:esc(a.nome)+' · '+esc(a.dojo)+(a.motivo?' · motivo: '+esc(a.motivo):''),id:a.id,c:'red',tel:me.papel!=='outro'?telLink(a.cont):''});
   });
-  if(!it.length)return `<div class="card"><h3 class="h3">Avisos</h3><p class="muted">Nenhum aviso agora. Quando alguém estiver pronto para o grau ou sumir do treino, aparece aqui.</p></div>`;
+  if(!it.length)return `<div class="card"><h3 class="h3">Avisos</h3><p class="muted">Nenhum aviso agora. Aniversários da semana, alunos prontos para o grau e quem sumiu do treino aparecem aqui.</p></div>`;
   it.sort((x,y)=>x.o-y.o||(y.d||0)-(x.d||0));
   const show=it.slice(0,12);
   return `<div class="card"><h3 class="h3">Avisos (${it.length})</h3>${show.map(x=>`<div class="aviso ${x.c}"><div class="ic">${x.ic}</div><div class="tx"><b>${x.t}</b><div class="muted">${x.s}</div>

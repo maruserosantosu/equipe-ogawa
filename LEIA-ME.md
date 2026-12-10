@@ -1,4 +1,4 @@
-# Ogawa Jiu-Jitsu: app de presença (versão 1.7)
+# Ogawa Jiu-Jitsu: app de presença (versão 1.8)
 
 App web para celular, com tema preto. A câmera fica ao vivo e lê o QR do cartão do aluno. Tem cronômetro de aula e de rola com sino. Funciona sem internet depois de instalado.
 
@@ -29,6 +29,8 @@ Feito:
 - [x] Escolha dos sons na aba Tempo: rola (começo e fim) e aula, mais calma (v1.6)
 - [x] Lista de alunos por Nome, por Faixa (mais novos primeiro) e por Dojo (v1.7)
 - [x] Cadastro mais simples: primeiros passos, dojos em etiquetas, categoria automática pela idade (v1.7)
+- [x] Aviso de aniversário e contato de emergência (v1.8)
+- [ ] Ideia: campo opcional de saúde (alergia, asma) para emergências — decidir com a direção
 - [ ] Completar a lista de dojos da equipe (hoje: Handa, Toyohashi, Shizuoka)
 - [ ] Testar os sons no tatame com a caixinha e escolher os definitivos
 
@@ -65,6 +67,15 @@ Para testar ou decidir:
 - [ ] Testar os sinais na caixinha Bluetooth com música tocando
 - [ ] Conversar com o Gustavo sobre quem é dono do app
 - [ ] Ver a regra de trabalho extra (副業) da Meidou
+
+## Novidades da versão 1.8
+
+- Aniversários:
+  - No Painel, os avisos mostram quem faz aniversário hoje e nos próximos 7 dias.
+  - Na leitura do cartão e na ficha aparece "🎂 Hoje é aniversário! X anos".
+  - Na lista de alunos aparece a etiqueta "🎂 Hoje".
+  - Na ficha aparece a data do aniversário.
+- Contato de emergência: nome e parentesco, e telefone. Aparece em destaque na ficha, com o botão "Ligar para emergência". Fica visível para qualquer professor, porque o aluno pode estar treinando em outro dojo.
 
 ## Novidades da versão 1.7
 
