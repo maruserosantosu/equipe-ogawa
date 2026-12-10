@@ -113,6 +113,38 @@ function sinalInicio(){if(!ac)return;const P=[[1271,.5],[2251,1],[3355,.6],[4578
 function sinalFim(){if(!ac)return;const t0=ac.currentTime+0.02,dur=0.9,o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=1000;
   g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(0.7,t0+0.01);g.gain.setValueAtTime(0.7,t0+dur-0.03);g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
   o.connect(g);g.connect(comp);o.start(t0);o.stop(t0+dur+0.05)}
+/* ---- Biblioteca de sons (o professor escolhe na aba Tempo) ---- */
+function nota(f,t0,dur,vol,type){tone(f,t0,dur,vol,type)}
+function plano(f,t0,dur,vol,type){const o=ac.createOscillator(),g=ac.createGain();o.type=type||'square';o.frequency.value=f;
+  g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(vol,t0+0.01);g.gain.setValueAtTime(vol,t0+dur-0.03);g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);o.connect(g);g.connect(comp);o.start(t0);o.stop(t0+dur+0.05);return o}
+const SOM={
+  /* RoLa: começo */
+  ini:{
+    sino:['Sino de ringue (3 batidas)',()=>sinalInicio()],
+    apito:['Apito do juiz',()=>{const t=ac.currentTime+0.02;[0,.45].forEach(d=>{const o=plano(2900,t+d,.35,.5,'sine');const l=ac.createOscillator(),lg=ac.createGain();l.frequency.value=28;lg.gain.value=180;l.connect(lg);lg.connect(o.frequency);l.start(t+d);l.stop(t+d+.4)})}],
+    bipe:['Bipe longo agudo',()=>{const t=ac.currentTime+0.02;plano(1715,t,.8,.6,'square')}],
+  },
+  /* RoLa: fim */
+  fim:{
+    buzina:['Buzina de judô',()=>sinalFim()],
+    gongo:['Gongo grave',()=>{const t=ac.currentTime+0.02;[[110,1],[164,.6],[232,.5],[311,.35],[402,.25],[530,.15]].forEach(([f,v])=>nota(f,t,3.5,v*0.7,'sine'))}],
+    sirene:['Buzina dupla (3 toques)',()=>{const t=ac.currentTime+0.02;[0,.55,1.1].forEach(d=>{plano(220,t+d,.42,.45,'sawtooth');plano(277,t+d,.42,.35,'sawtooth')})}],
+  },
+  /* Aula (exercícios e posições): calmos, mas audíveis */
+  aula:{
+    carrilhao:['Carrilhão',
+      ()=>{const t=ac.currentTime+0.02;[1047,1319,1568].forEach((f,i)=>{nota(f,t+i*.18,1.3,.45);nota(f*2,t+i*.18,.6,.08)})},
+      ()=>{const t=ac.currentTime+0.02;[1568,1319,1047].forEach((f,i)=>{nota(f,t+i*.22,1.4,.45);nota(f*2,t+i*.22,.6,.08)})}],
+    tigela:['Tigela',
+      ()=>{const t=ac.currentTime+0.02;[[528,1],[1452,.35],[2700,.15]].forEach(([f,v])=>nota(f,t,3,v*0.6))},
+      ()=>{const t=ac.currentTime+0.02;[0,1.2].forEach(d=>[[528,1],[1452,.35],[2700,.15]].forEach(([f,v])=>nota(f,t+d,2.6,v*0.6)))}],
+    marimba:['Marimba',
+      ()=>{const t=ac.currentTime+0.02;[[784,0],[1175,.2]].forEach(([f,d])=>{nota(f,t+d,.5,.6,'triangle');nota(f*4,t+d,.12,.12)})},
+      ()=>{const t=ac.currentTime+0.02;[[1175,0],[784,.2]].forEach(([f,d])=>{nota(f,t+d,.6,.6,'triangle');nota(f*4,t+d,.12,.12)})}],
+  }
+};
+function tocar(grupo,qual,fim){try{if(!ac)return;const g=SOM[grupo],it=g[qual]||g[Object.keys(g)[0]];(grupo==='aula'?(fim?it[2]:it[1]):it[1])()}catch(e){}}
+const somIni=()=>tocar('ini',TC.somIni),somFim=()=>tocar('fim',TC.somFim),aulaIni=()=>tocar('aula',TC.somAula,false),aulaFim=()=>tocar('aula',TC.somAula,true);
 /* Aviso visual em tela cheia (para quem não ouve) */
 function flash(tipo){let el=document.getElementById('flashSinal');if(!el){el=document.createElement('div');el.id='flashSinal';document.body.appendChild(el)}
   el.className='';void el.offsetWidth;el.textContent=tipo==='ini'?'COMEÇA!':tipo==='fim'?'ACABOU!':tipo;el.className=(tipo==='ini'||tipo==='fim')?'fs-'+tipo:'fs-cd';el.onclick=()=>{el.className=''};
@@ -352,7 +384,7 @@ $('#fPart').onsubmit=e=>{
 };
 
 /* ---------- Cronômetro ---------- */
-const T0={aq:15,tec:30,dri:15,rol:30,round:5,aviso:true,modo:'aula'};
+const T0={aq:15,tec:30,dri:15,rol:30,round:5,aviso:true,modo:'aula',somIni:'sino',somFim:'buzina',somAula:'carrilhao'};
 let TC={...T0};try{TC={...T0,...JSON.parse(localStorage.getItem(KEYT)||'{}')}}catch(e){}
 const saveT=()=>{try{localStorage.setItem(KEYT,JSON.stringify(TC))}catch(e){}};
 const ETAPAS=[['aq','Aquecimento'],['tec','Técnica'],['dri','Drill'],['rol','Rola']];
@@ -375,9 +407,11 @@ function tStart(){
     $('#tStart').textContent='Cancelar';return}
   if(tm.fase==='pronto')tm.fase=TC.modo==='aula'?'etapa':'luta';
   if(!(tm.left>0))tm.left=TC.modo==='aula'?fases()[tm.idx].ms:TC.round*60000;
-  if(novo){sinalInicio();flash('ini')}
+  if(novo){if(TC.modo==='rola'||(fases()[tm.idx]||{}).k==='rol')somIni();else aulaIni();flash('ini')}
   tm.end=Date.now()+tm.left;tm.run=true;tm.paus=false;tm.warned=tm.left<=30000;clearInterval(tm.int);tm.int=setInterval(tick,200);awake(true);tRender();
 }
+/* troca de etapa na aula: som de fim da etapa anterior e, logo depois, som de começo da nova */
+function troca(ant,nova){(ant==='rol'?somFim:aulaFim)();flash('fim');setTimeout(()=>{(nova==='rol'?somIni:aulaIni)();flash('ini')},ant==='rol'?1300:1600)}
 function tick(){
   if(!tm.run){if(tm.fase==='descanso')tRender();return}
   const left=tm.end-Date.now();
@@ -385,10 +419,10 @@ function tick(){
   if(left<=0){
     if(TC.modo==='aula'){
       const f=fases();
-      if(tm.idx<f.length-1){tm.idx++;tm.left=f[tm.idx].ms;tm.end=Date.now()+tm.left;tm.warned=false;bell(2)}
-      else{tm.run=false;tm.fase='fim';tm.left=0;clearInterval(tm.int);awake(false);sinalFim();flash('fim')}
+      if(tm.idx<f.length-1){const ant=f[tm.idx].k;tm.idx++;tm.left=f[tm.idx].ms;tm.end=Date.now()+tm.left;tm.warned=false;troca(ant,f[tm.idx].k)}
+      else{tm.run=false;tm.fase='fim';tm.left=0;clearInterval(tm.int);awake(false);(f[tm.idx].k==='rol'?somFim:aulaFim)();flash('fim')}
     }else{
-      tm.run=false;tm.fase='descanso';tm.left=0;tm.restStart=Date.now();sinalFim();flash('fim');awake(false);
+      tm.run=false;tm.fase='descanso';tm.left=0;tm.restStart=Date.now();somFim();flash('fim');awake(false);
       clearInterval(tm.int);tm.int=setInterval(tick,500);
     }
     try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}
@@ -422,12 +456,18 @@ function tRender(){
 $('#tStart').onclick=tStart;
 $('#tReset').onclick=()=>{if(tm.run||tm.fase!=='pronto')ask('Zerar o cronômetro?',tReset);else tReset()};
 $('#tSkip').onclick=()=>{const f=fases();if(TC.modo!=='aula'||tm.fase==='fim')return;
-  if(tm.idx<f.length-1){tm.idx++;tm.left=f[tm.idx].ms;tm.warned=false;if(tm.run)tm.end=Date.now()+tm.left;if(tm.fase==='pronto')tm.fase='etapa';unlockAudio();bell(1);tRender()}};
+  if(tm.idx<f.length-1){tm.idx++;tm.left=f[tm.idx].ms;tm.warned=false;if(tm.run)tm.end=Date.now()+tm.left;if(tm.fase==='pronto')tm.fase='etapa';unlockAudio();((f[tm.idx].k==='rol')?somIni:aulaIni)();tRender()}};
 $('#mAula').onclick=()=>{if(TC.modo==='aula')return;const go=()=>{TC.modo='aula';saveT();tReset()};tm.run?ask('Parar o cronômetro e trocar para Aula?',go):go()};
 $('#mRola').onclick=()=>{if(TC.modo==='rola')return;const go=()=>{TC.modo='rola';saveT();tReset()};tm.run?ask('Parar o cronômetro e trocar para Rola?',go):go()};
 document.querySelectorAll('#tCfgRola .stepper button').forEach(b=>b.onclick=()=>{TC.round=Math.max(1,Math.min(15,TC.round+(+b.dataset.r)));saveT();if(!tm.run)tReset()});
 $('#tAviso').onchange=()=>{TC.aviso=$('#tAviso').checked;saveT()};
-$('#tTest').onclick=()=>{unlockAudio();[0,1,2].forEach(i=>setTimeout(()=>{bipeContagem();flash(String(3-i))},50+i*1000));setTimeout(()=>{sinalInicio();flash('ini')},3050);setTimeout(()=>{sinalFim();flash('fim')},6000)};
+$('#tTest').onclick=()=>{unlockAudio();[0,1,2].forEach(i=>setTimeout(()=>{bipeContagem();flash(String(3-i))},50+i*1000));setTimeout(()=>{somIni();flash('ini')},3050);setTimeout(()=>{somFim();flash('fim')},6000)};
+/* escolha dos sons */
+function somUI(){[['sIni','ini','somIni'],['sFim','fim','somFim'],['sAula','aula','somAula']].forEach(([id,g,k])=>{const el=$('#'+id);if(!el)return;
+  el.innerHTML=Object.entries(SOM[g]).map(([v,it])=>`<option value="${v}"${TC[k]===v?' selected':''}>${it[0]}</option>`).join('');
+  el.onchange=()=>{TC[k]=el.value;saveT();unlockAudio();setTimeout(()=>tocar(g,el.value,false),60)}})}
+somUI();
+document.querySelectorAll('[data-ouvir]').forEach(b=>b.onclick=()=>{unlockAudio();const [g,fim]=b.dataset.ouvir.split(':');const k={ini:'somIni',fim:'somFim',aula:'somAula'}[g];setTimeout(()=>tocar(g,TC[k],fim==='1'),60)});
 
 /* ---------- Impressão de cartões ---------- */
 $('#toPrint').onclick=()=>nav('print');$('#prBack').onclick=()=>nav('alunos');
