@@ -1,4 +1,4 @@
-# Ogawa Jiu-Jitsu: app de presença (versão 1.6)
+# Ogawa Jiu-Jitsu: app de presença (versão 1.7)
 
 App web para celular, com tema preto. A câmera fica ao vivo e lê o QR do cartão do aluno. Tem cronômetro de aula e de rola com sino. Funciona sem internet depois de instalado.
 
@@ -27,6 +27,9 @@ Feito:
 - [x] Data de nascimento, com a idade calculada sozinha (v1.4)
 - [x] Sinais no padrão dos cronômetros de luta: contagem 3-2-1, sino no começo e buzina de judô no fim (v1.5)
 - [x] Escolha dos sons na aba Tempo: rola (começo e fim) e aula, mais calma (v1.6)
+- [x] Lista de alunos por Nome, por Faixa (mais novos primeiro) e por Dojo (v1.7)
+- [x] Cadastro mais simples: primeiros passos, dojos em etiquetas, categoria automática pela idade (v1.7)
+- [ ] Completar a lista de dojos da equipe (hoje: Handa, Toyohashi, Shizuoka)
 - [ ] Testar os sons no tatame com a caixinha e escolher os definitivos
 
 A fazer na versão 2 (dados na nuvem, Firebase):
@@ -62,6 +65,19 @@ Para testar ou decidir:
 - [ ] Testar os sinais na caixinha Bluetooth com música tocando
 - [ ] Conversar com o Gustavo sobre quem é dono do app
 - [ ] Ver a regra de trabalho extra (副業) da Meidou
+
+## Novidades da versão 1.7
+
+- Alunos: três jeitos de ver a lista.
+  - Nome: em ordem alfabética.
+  - Faixa: separados por faixa, crianças e adultos, com os mais novos primeiro.
+  - Dojo: separados pelo dojo onde treinam.
+- Cadastro mais simples:
+  - Quadro "Primeiros passos" (1. dojos, 2. você, 3. primeiro aluno).
+  - Ajustes começa pelos dojos, mostrados em etiquetas com o número de alunos. Tem o botão "Usar a lista da equipe Ogawa" (Handa, Toyohashi, Shizuoka).
+  - Novo aluno: só o essencial na tela (foto, nome, nascimento, dojo, faixa, graus, contato). Pagamento, professor e categoria ficam em "Mais detalhes".
+  - A categoria é escolhida sozinha pela idade: até 15 anos é Criança, 16 ou mais é Adulto.
+- Os dados de exemplo agora usam Handa, Toyohashi e Shizuoka.
 
 ## Novidades da versão 1.6
 

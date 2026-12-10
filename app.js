@@ -233,13 +233,32 @@ $('#startCam').onclick=startCam;$('#stopCam').onclick=stopCam;
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopCam()});
 
 /* ---------- Alunos ---------- */
+let VISTA='nome';try{VISTA=localStorage.getItem('eo_vista')||'nome'}catch(e){}
+const ORDEM_FX=[...FAIXAS.kids.map(f=>'kids|'+f),...FAIXAS.adulto.map(f=>'adulto|'+f)];
+function liHTML(a){return `<div class="li" data-id="${esc(a.id)}" tabindex="0" role="button">${a.foto?`<img class="av" src="${a.foto}" alt="" style="border-color:${COR[a.faixa]||'#ccc'}">`:`<span class="sw" style="background:${COR[a.faixa]||'#ccc'}"></span>`}
+  <div><div class="n">${esc(a.nome)}</div><div class="muted">Nº ${esc(pad(a.num))} · ${VISTA==='dojo'?esc(a.faixa)+(a.graus?' · '+a.graus+' grau(s)':''):esc(a.dojo)}</div></div>
+  <div class="r">${desdeGrau(a)}/${meta(a)}<br>${pronto(a)?'<span class="pill wa">Grau</span>':sumido(a)?'<span class="pill wa">Sumido</span>':''}</div></div>`}
+function grupoHTML(tit,cor,l){return `<div class="grp"><div class="grpT">${cor?`<span class="sw" style="background:${cor}"></span>`:''}<b>${tit}</b><span class="muted">${l.length}</span></div>${l.map(liHTML).join('')}</div>`}
+function passos(){const p1=D.cfg.dojos.length>0,p2=!!(me.nome&&me.dojo),p3=D.alunos.some(a=>!a.ex);
+  if(p1&&p2&&p3){$('#passos').innerHTML='';return}
+  const it=(ok,n,t,btn,acao)=>`<div class="passo${ok?' ok':''}"><span class="pn">${ok?'✓':n}</span><span>${t}</span>${ok?'':`<button class="btn sm dk" data-passo="${acao}">${btn}</button>`}</div>`;
+  $('#passos').innerHTML=`<div class="card mt"><h3 class="h3">Primeiros passos</h3>${it(p1,1,'Cadastrar os dojos da equipe','Abrir','cfg')}${it(p2,2,'Seu nome e o dojo de hoje','Abrir','cfg')}${it(p3,3,'Cadastrar o primeiro aluno','Cadastrar','novo')}</div>`;
+  document.querySelectorAll('[data-passo]').forEach(b=>b.onclick=()=>b.dataset.passo==='novo'?$('#novoBtn').click():nav('config'))}
+document.querySelectorAll('#vista button').forEach(b=>b.onclick=()=>{VISTA=b.dataset.v;try{localStorage.setItem('eo_vista',VISTA)}catch(e){}renderLista()});
 function renderLista(){
+  passos();document.querySelectorAll('#vista button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===VISTA));
   opts($('#fDojo'),D.cfg.dojos,$('#fDojo').value,'Todos os dojos');
   const q=norm($('#busca').value),fd=$('#fDojo').value,qn=parseInt(q,10);
   const l=D.alunos.filter(a=>(!fd||a.dojo===fd)&&(!q||norm(a.nome).includes(q)||a.num===qn)).sort((x,y)=>x.nome.localeCompare(y.nome,'pt'));
-  $('#lista').innerHTML=l.length?l.map(a=>`<div class="li" data-id="${esc(a.id)}" tabindex="0" role="button">${a.foto?`<img class="av" src="${a.foto}" alt="" style="border-color:${COR[a.faixa]||'#ccc'}">`:`<span class="sw" style="background:${COR[a.faixa]||'#ccc'}"></span>`}
-  <div><div class="n">${esc(a.nome)}</div><div class="muted">Nº ${esc(pad(a.num))} · ${esc(a.dojo)}</div></div>
-  <div class="r">${desdeGrau(a)}/${meta(a)}<br>${pronto(a)?'<span class="pill wa">Grau</span>':sumido(a)?'<span class="pill wa">Sumido</span>':''}</div></div>`).join('')
+  let html='';
+  if(VISTA==='faixa'){ // por faixa; dentro da faixa, os mais novos primeiro (sem data de nascimento vão para o fim)
+    ORDEM_FX.forEach(key=>{const [cat,fx]=key.split('|');const g=l.filter(a=>a.cat===cat&&a.faixa===fx).sort((x,y)=>(y.nasc||-1e15)-(x.nasc||-1e15)||x.nome.localeCompare(y.nome,'pt'));
+      if(g.length)html+=grupoHTML(esc(fx)+' · '+(cat==='kids'?'Crianças':'Adultos'),COR[fx],g)});
+  }else if(VISTA==='dojo'){
+    const ds=[...D.cfg.dojos,...new Set(l.map(a=>a.dojo).filter(d=>!D.cfg.dojos.includes(d)))];
+    ds.forEach(d=>{const g=l.filter(a=>a.dojo===d);if(g.length)html+=grupoHTML(esc(d||'Sem dojo'),'',g)});
+  }else html=l.map(liHTML).join('');
+  $('#lista').innerHTML=l.length?html
   :`<p class="muted" style="padding:10px 4px">${D.alunos.length?'Nenhum aluno encontrado.':'Nenhum aluno ainda. Toque em “+ Novo aluno”.'}</p>`;
   document.querySelectorAll('#lista .li').forEach(el=>{el.onclick=()=>abrir(el.dataset.id);el.onkeydown=e=>{if(e.key==='Enter')abrir(el.dataset.id)}});
 }
@@ -269,12 +288,17 @@ function formNovo(a){
   $('#nFaixaDesde').value=isoDay(a&&a.faixaDesde?a.faixaDesde:Date.now());
   $('#nBDe').value=a&&a.bolsaDesde?isoDay(a.bolsaDesde):isoDay(Date.now());$('#nBAte').value=a&&a.bolsaAte?isoDay(a.bolsaAte):'';$('#nBMot').value=a?a.bolsaMotivo||'':'';
   $('#bolsaBox').classList.toggle('hidden',$('#nPag').value!=='bolsa');
+  catTxt();$('#fNovo .mais').open=!!(a&&a.pag==='bolsa');
   $('#profs').innerHTML=[...new Set([...D.alunos.map(x=>x.prof),...D.cfg.cred].filter(Boolean))].map(p=>`<option value="${esc(p)}">`).join('');
   nav('novo');
 }
-$('#nCat').onchange=()=>opts($('#nFaixa'),FAIXAS[$('#nCat').value],'Branca');
+function catTxt(){const n=$('#nNasc').value;let t='Categoria: '+($('#nCat').value==='kids'?'Criança':'Adulto');
+  if(n){const i=idade({nasc:new Date(n+'T12:00').getTime()});if(i!==null)t=i+' anos · '+t+' (automática pela idade)'}$('#nCatTxt').textContent=t}
+$('#nCat').onchange=()=>{opts($('#nFaixa'),FAIXAS[$('#nCat').value],'Branca');catTxt()};
+/* Categoria automática: até 15 anos = Criança, 16 ou mais = Adulto (pode mudar em "Mais detalhes") */
+$('#nNasc').onchange=()=>{const n=$('#nNasc').value;if(n){const i=idade({nasc:new Date(n+'T12:00').getTime()});if(i!==null){const c=i<16?'kids':'adulto';if($('#nCat').value!==c){const fx=$('#nFaixa').value;$('#nCat').value=c;opts($('#nFaixa'),FAIXAS[c],FAIXAS[c].includes(fx)?fx:'Branca')}}}catTxt()};
 $('#nPag').onchange=()=>$('#bolsaBox').classList.toggle('hidden',$('#nPag').value!=='bolsa');
-$('#novoBtn').onclick=()=>{if(!D.cfg.dojos.length){nav('config');toast('Primeiro cadastre os dojos da equipe.',true);return}formNovo(null)};
+$('#novoBtn').onclick=()=>{if(!D.cfg.dojos.length){nav('config');toast('Primeiro passo: cadastre os dojos da equipe.',true);return}formNovo(null)};
 $('#cancelNovo').onclick=()=>editId?abrir(editId):nav('alunos');
 $('#fNovo').onsubmit=e=>{
   e.preventDefault();
@@ -282,7 +306,7 @@ $('#fNovo').onsubmit=e=>{
   const base=editId?byId(editId):{id:uid(),num:D.alunos.reduce((m,x)=>Math.max(m,x.num),0)+1,criado:Date.now(),ultimoGrau:0};
   const fd=$('#nFaixaDesde').value?new Date($('#nFaixaDesde').value+'T12:00').getTime():Date.now();
   const day=v=>v?new Date(v+'T12:00').getTime():0;
-  const a={...base,nome,cat:$('#nCat').value,faixa:$('#nFaixa').value,graus:+$('#nGraus').value,pag:$('#nPag').value,dojo:$('#nDojo').value,prof:$('#nProf').value.trim(),cont:$('#nCont').value.trim(),faixaDesde:fd,upd:Date.now()};
+  const a={...base,nome,cat:$('#nCat').value,faixa:$('#nFaixa').value,graus:+$('#nGraus').value,pag:$('#nPag').value,dojo:$('#nDojo').value,prof:$('#nProf').value.trim()||me.nome||'',cont:$('#nCont').value.trim(),faixaDesde:fd,upd:Date.now()};
   a.nasc=day($('#nNasc').value)||0;if(fotoNova!==undefined){if(fotoNova)a.foto=fotoNova;else delete a.foto}
   if(a.pag==='bolsa'){a.bolsaDesde=day($('#nBDe').value)||Date.now();a.bolsaAte=day($('#nBAte').value);a.bolsaMotivo=$('#nBMot').value.trim()}
   const i=D.alunos.findIndex(x=>x.id===a.id);if(i>=0)D.alunos[i]=a;else D.alunos.push(a);
@@ -667,16 +691,16 @@ function rng(seed){let x=seed>>>0;return()=>{x^=x<<13;x>>>=0;x^=x>>17;x^=x<<5;x>
 function carregarExemplo(){
   apagarExemplo(true);
   const R=rng(20261209),pick=l=>l[Math.floor(R()*l.length)],now=Date.now();
-  const DJ=['Toyota','Nagoya','Okazaki','São Paulo','Wien'];
+  const DJ=['Handa','Toyohashi','Shizuoka'];
   const novos=DJ.filter(d=>!D.cfg.dojos.includes(d));D.cfg.dojos=[...D.cfg.dojos,...novos];D.cfg.exDojos=novos;
-  const peso={Toyota:1.3,Nagoya:1,Okazaki:.7,'São Paulo':1.2,Wien:.5};
-  const PROF={Toyota:'Prof. Exemplo A',Nagoya:'Prof. Exemplo B',Okazaki:'Prof. Exemplo C','São Paulo':'Prof. Exemplo D',Wien:'Prof. Exemplo E'};
+  const peso={Handa:1.6,Toyohashi:1,Shizuoka:1.5};
+  const PROF={Handa:'Prof. Exemplo A',Toyohashi:'Prof. Exemplo C',Shizuoka:'Prof. Exemplo D'};
   let num=9001,n=0;const alunos=[],checks=[],ano0=new Date(new Date().getFullYear(),0,1).getTime();
   DJ.forEach(d=>{const qt=Math.round(12*peso[d]);
     for(let i=0;i<qt;i++){
       n++;const kids=R()<.55,cat=kids?'kids':'adulto';
       // alunos entram ao longo de 3 anos, mais nos anos recentes (equipe crescendo)
-      let ini=now-Math.floor(Math.pow(R(),1.15)*1080)*DAY;if(d==='Okazaki'&&ini>ano0)ini=ano0-Math.floor(R()*300+20)*DAY;
+      let ini=now-Math.floor(Math.pow(R(),1.15)*1080)*DAY;if(d==='Toyohashi'&&ini>ano0)ini=ano0-Math.floor(R()*300+20)*DAY;
       const saiu=R()<.15?ini+Math.floor(R()*Math.max(60,(now-ini)/DAY-200))*DAY:0;
       const fx=FAIXAS[cat],fi=Math.min(fx.length-1,Math.floor(R()*(kids?3:3)));
       const a={id:'ex'+n,num:num++,nome:'Aluno Exemplo '+String(n).padStart(2,'0'),cat,faixa:fx[fi],graus:Math.floor(R()*4),pag:'dia',dojo:d,prof:PROF[d],cont:'000-0000-0000',
@@ -686,8 +710,8 @@ function carregarExemplo(){
         const dow=new Date(t).getDay();if(dow===0)continue;
         let p=freq/6;
         // crise no dojo Toyota: famílias de crianças afetadas nas últimas 6 semanas
-        if(d==='Toyota'&&t>now-35*DAY)p*=kids?.08:.3;
-        if(d==='Okazaki'&&t>ano0)p*=.5; // exemplo de dojo que treinou menos este ano
+        if(d==='Handa'&&t>now-35*DAY)p*=kids?.08:.3;
+        if(d==='Toyohashi'&&t>ano0)p*=.5; // exemplo de dojo que treinou menos este ano
         if(R()<p){const vis=R()<.05?pick(DJ):d;checks.push({id:'exc'+checks.length,sid:a.id,dojo:vis,ts:t+(18+Math.floor(R()*3))*3600e3,por:'',tipo:'aula',evento:'',ex:true})}
       }
       alunos.push(a);
@@ -700,24 +724,25 @@ function carregarExemplo(){
     if(i%17===0){a.graus=4;k=Math.max(0,ts.length-m-2)}
     a.ultimoGrau=ts.length?ts[k]-1:0;});
   // sumidos recentes (fora a crise)
-  alunos.filter(a=>a.dojo!=='Toyota').slice(0,40).forEach((a,i)=>{if(i%7===3){const lim=now-(25+i)*DAY;for(let j=checks.length-1;j>=0;j--)if(checks[j].sid===a.id&&checks[j].ts>lim)checks.splice(j,1)}});
+  alunos.filter(a=>a.dojo!=='Handa').slice(0,40).forEach((a,i)=>{if(i%7===3){const lim=now-(25+i)*DAY;for(let j=checks.length-1;j>=0;j--)if(checks[j].sid===a.id&&checks[j].ts>lim)checks.splice(j,1)}});
   // crise: pagamentos pendentes e motivos no dojo Toyota; bolsas
-  const toy=alunos.filter(a=>a.dojo==='Toyota'&&a.cat==='kids');
+  const toy=alunos.filter(a=>a.dojo==='Handa'&&a.cat==='kids');
   toy.forEach((a,i)=>{if(i%2===0){a.pag='pend';a.motivo=i%4===0?'Trabalho':'Dinheiro'}});
   toy.slice(1,4).forEach((a,i)=>{a.pag='bolsa';a.bolsaDesde=now-(10+i*6)*DAY;a.bolsaAte=now+90*DAY;a.bolsaMotivo='Pais dispensados da fábrica';
-    for(let t=now-10*DAY;t<now;t+=4*DAY)checks.push({id:'exb'+checks.length,sid:a.id,dojo:'Toyota',ts:t+19*3600e3,por:'',tipo:'aula',evento:'',ex:true})});
-  const sp=alunos.find(a=>a.dojo==='São Paulo'&&a.cat==='kids');if(sp){sp.pag='bolsa';sp.bolsaDesde=now-400*DAY;sp.bolsaMotivo='Família com dificuldade'}
+    for(let t=now-10*DAY;t<now;t+=4*DAY)checks.push({id:'exb'+checks.length,sid:a.id,dojo:'Handa',ts:t+19*3600e3,por:'',tipo:'aula',evento:'',ex:true})});
+  const sp=alunos.find(a=>a.dojo==='Shizuoka'&&a.cat==='kids');if(sp){sp.pag='bolsa';sp.bolsaDesde=now-400*DAY;sp.bolsaMotivo='Família com dificuldade'}
   // campeonatos nos 3 anos
-  const Y=new Date().getFullYear(),CN=['Copa Aichi','Campeonato Japonês','Open de Nagoya','Copa São Paulo','Vienna Open'];
+  const Y=new Date().getFullYear(),CN=['Copa Aichi','Campeonato Japonês','Open de Nagoya','Copa Shizuoka','Open de Toyohashi'];
   const camp=[];
   [Y-2,Y-1,Y].forEach(y=>CN.forEach((cn,ci)=>{const ts=new Date(y,1+ci*2,10+ci).getTime();if(ts>now)return;
-    alunos.filter(a=>a.criado<ts&&R()<(a.dojo==='Toyota'?.35:a.dojo==='São Paulo'?.3:.15)).forEach(a=>{const r=R();
+    alunos.filter(a=>a.criado<ts&&R()<(a.dojo==='Handa'?.35:a.dojo==='Shizuoka'?.3:.15)).forEach(a=>{const r=R();
       camp.push({id:'exm'+camp.length,nome:cn+' '+y,ts,sid:a.id,dojo:a.dojo,res:r<.25?'ouro':r<.5?'prata':r<.75?'bronze':'part',catg:'',ex:true})})}));
   // treinão recente
-  const tz=now-12*DAY;alunos.filter(a=>R()<.5&&a.criado<tz).forEach(a=>checks.push({id:'ext'+checks.length,sid:a.id,dojo:'Toyota',ts:tz+15*3600e3,por:'',tipo:'treinao',evento:'Treinão de exemplo',ex:true}));
+  const tz=now-12*DAY;alunos.filter(a=>R()<.5&&a.criado<tz).forEach(a=>checks.push({id:'ext'+checks.length,sid:a.id,dojo:'Handa',ts:tz+15*3600e3,por:'',tipo:'treinao',evento:'Treinão de exemplo',ex:true}));
+  alunos.forEach(a=>{const age=a.cat==='kids'?4+R()*11.9:16+R()*30;a.nasc=now-Math.floor(age*365.25)*DAY});
   D.alunos.push(...alunos);D.checks.push(...checks);D.camp.push(...camp);
-  D.mural.push({id:'exp1',tipo:'seminario',titulo:'Seminário de faixas pretas (exemplo)',texto:'Revisão das posições padrão da equipe e do tempo de aula. Tragam kimono branco.',quando:now+20*DAY,hora:'10:00',local:'Dojo Toyota',por:'Direção (exemplo)',criado:now-2*DAY,lido:['Prof. Exemplo A','Prof. Exemplo B','Prof. Exemplo D'],vou:['Prof. Exemplo A','Prof. Exemplo D'],ex:true},
-    {id:'exp2',tipo:'treino',titulo:'Treino de professores (exemplo)',texto:'Treino fechado só para professores, com foco nas aulas kids.',quando:now+6*DAY,hora:'20:00',local:'Dojo Nagoya',por:'Direção (exemplo)',criado:now-1*DAY,lido:['Prof. Exemplo B'],vou:['Prof. Exemplo B'],ex:true},
+  D.mural.push({id:'exp1',tipo:'seminario',titulo:'Seminário de faixas pretas (exemplo)',texto:'Revisão das posições padrão da equipe e do tempo de aula. Tragam kimono branco.',quando:now+20*DAY,hora:'10:00',local:'Dojo Handa',por:'Direção (exemplo)',criado:now-2*DAY,lido:['Prof. Exemplo A','Prof. Exemplo B','Prof. Exemplo D'],vou:['Prof. Exemplo A','Prof. Exemplo D'],ex:true},
+    {id:'exp2',tipo:'treino',titulo:'Treino de professores (exemplo)',texto:'Treino fechado só para professores, com foco nas aulas kids.',quando:now+6*DAY,hora:'20:00',local:'Dojo Shizuoka',por:'Direção (exemplo)',criado:now-1*DAY,lido:['Prof. Exemplo B'],vou:['Prof. Exemplo B'],ex:true},
     {id:'exp3',tipo:'aviso',titulo:'Nova regra de graduação em teste (exemplo)',texto:'Durante o teste, 22 treinos por grau para crianças e 36 para adultos.',quando:0,hora:'',local:'',por:'Direção (exemplo)',criado:now-5*DAY,lido:['Prof. Exemplo A','Prof. Exemplo C','Prof. Exemplo E'],vou:[],ex:true});
   return save();
 }
@@ -730,22 +755,32 @@ function apagarExemplo(quiet){
   if(!quiet)save();
 }
 $('#exLoad').onclick=()=>ask('Carregar cerca de 60 alunos de exemplo, com 3 anos de treinos, campeonatos e mural? Os seus alunos de verdade não são alterados.',()=>{
-  if(carregarExemplo()){if(!me.dojo){me.dojo='Toyota';saveMe()}head();$('#exMsg').textContent='Dados de exemplo carregados. Veja o Painel e o Mural.';toast('Dados de exemplo carregados.')}});
+  if(carregarExemplo()){if(!me.dojo){me.dojo='Handa';saveMe()}head();$('#exMsg').textContent='Dados de exemplo carregados. Veja o Painel e o Mural.';toast('Dados de exemplo carregados.')}});
 $('#exDel').onclick=()=>ask('Apagar só os dados de exemplo? Os seus alunos de verdade continuam.',()=>{apagarExemplo();head();$('#exMsg').textContent='Dados de exemplo apagados.';toast('Dados de exemplo apagados.')});
 
 /* ---------- Ajustes ---------- */
 const lista=s=>[...new Set(String(s||'').split(',').map(x=>x.trim()).filter(Boolean))];
-function fillCfg(){fillMe();fillEq()}
+const DOJOS_OGAWA=['Handa','Toyohashi','Shizuoka']; // lista inicial (Maru vai completar)
+function fillCfg(){fillMe();fillEq();fillDojos()}
+function fillDojos(){const usados=d=>D.alunos.filter(a=>a.dojo===d).length;
+  $('#dojoChips').innerHTML=D.cfg.dojos.length?D.cfg.dojos.map((d,i)=>`<span class="chip">${esc(d)}<small>${usados(d)}</small><button type="button" data-del="${i}" aria-label="Tirar ${esc(d)}">×</button></span>`).join(''):'<p class="muted">Nenhum dojo ainda.</p>';
+  document.querySelectorAll('#dojoChips [data-del]').forEach(b=>b.onclick=()=>{const d=D.cfg.dojos[+b.dataset.del];
+    if(usados(d)){toast('Esse dojo tem '+usados(d)+' aluno(s). Mude os alunos de dojo antes de tirar.',true);return}
+    ask('Tirar o dojo '+d+' da lista?',()=>{D.cfg.dojos=D.cfg.dojos.filter(x=>x!==d);if(me.dojo===d){me.dojo='';saveMe()}save();fillCfg();head()})})}
+function addDojos(lst){const novos=lst.map(x=>x.trim()).filter(x=>x&&!D.cfg.dojos.some(d=>norm(d)===norm(x)));if(!novos.length){toast('Esses dojos já estão na lista.');return}
+  D.cfg.dojos=[...D.cfg.dojos,...novos];if(save()){fillMe.keep=true;fillMe();fillMe.keep=false;fillDojos();head();toast('Dojo(s) adicionado(s): '+novos.join(', '))}}
+$('#dojoAdd').onclick=()=>{addDojos(lista($('#dojoNovo').value));$('#dojoNovo').value=''};
+$('#dojoNovo').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#dojoAdd').click()}};
+$('#dojoOgawa').onclick=()=>addDojos(DOJOS_OGAWA);
 function fillMe(){const nm=$('#cNome').value,dj=$('#cDojo').value,pp=$('#cPapel').value,keep=fillMe.keep;
   $('#cNome').value=keep?nm:me.nome;opts($('#cDojo'),D.cfg.dojos,keep?(dj||me.dojo):me.dojo,'Escolha…');$('#cPapel').value=keep?pp:me.papel}
 function fillEq(){
-  $('#cEquipe').value=D.cfg.equipe;$('#cDojos').value=D.cfg.dojos.join(', ');$('#cMk').value=D.cfg.metaK;$('#cMa').value=D.cfg.metaA;$('#cSum').value=D.cfg.sumido;
+  $('#cEquipe').value=D.cfg.equipe;$('#cMk').value=D.cfg.metaK;$('#cMa').value=D.cfg.metaA;$('#cSum').value=D.cfg.sumido;
   $('#cCred').value=D.cfg.cred.join(', ');$('#cAprov').checked=!!D.cfg.aprov;
   $('#logoPrev').classList.toggle('hidden',!logo);$('#logoNone').classList.toggle('hidden',!!logo);if(logo)$('#logoPrev').src=logo}
 $('#saveMe').onclick=()=>{me={...me,nome:$('#cNome').value.trim(),dojo:$('#cDojo').value,papel:$('#cPapel').value};saveMe();head();toast('Salvo.')};
 $('#saveEq').onclick=()=>{
-  const ds=lista($('#cDojos').value);
-  D.cfg={...D.cfg,equipe:$('#cEquipe').value.trim()||'OGAWA JIU-JITSU',dojos:ds,metaK:Math.max(1,parseInt($('#cMk').value,10)||22),metaA:Math.max(1,parseInt($('#cMa').value,10)||36),
+  D.cfg={...D.cfg,equipe:$('#cEquipe').value.trim()||'OGAWA JIU-JITSU',metaK:Math.max(1,parseInt($('#cMk').value,10)||22),metaA:Math.max(1,parseInt($('#cMa').value,10)||36),
     sumido:Math.max(1,parseInt($('#cSum').value,10)||21),cred:lista($('#cCred').value),aprov:$('#cAprov').checked};
   if(save()){fillMe.keep=true;fillMe();fillMe.keep=false;fillEq();head();toast('Equipe salva.')}
 };

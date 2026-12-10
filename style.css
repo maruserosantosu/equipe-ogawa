@@ -149,3 +149,24 @@ details summary{cursor:pointer;padding:6px 0}
 .li .av{width:40px;height:50px;object-fit:cover;border-radius:8px;border:3px solid;flex:none}
 #flashSinal.fs-cd{background:#000;color:var(--gold);font-size:min(60vw,320px);animation:none}
 .somRow{display:flex;gap:8px;align-items:center;margin-bottom:6px}.somRow select{flex:1 1 auto;min-width:0;width:auto!important}.somRow .btn{flex:0 0 auto;width:auto!important;margin:0!important;padding-left:14px;padding-right:14px}
+
+/* Lista de alunos por faixa / por dojo */
+.seg{display:flex;background:var(--card,#16181d);border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:transparent;color:inherit;font:inherit;font-weight:700;padding:9px 0;border-radius:9px}
+.seg button[aria-selected="true"]{background:var(--red,#C8352A);color:#fff}
+.grp+.grp{margin-top:6px}
+.grpT{display:flex;align-items:center;gap:8px;padding:10px 4px 6px;border-bottom:1px solid var(--line);background:var(--card)}
+.grpT .muted{margin-left:auto}
+/* Primeiros passos */
+.passo{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.passo:first-of-type{border-top:0}
+.passo .pn{width:28px;height:28px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#2a2d35;font-weight:800}
+.passo.ok .pn{background:#1f6b38;color:#fff}.passo.ok span:last-child{opacity:.6}
+.passo .btn{margin:0 0 0 auto!important;width:auto!important;padding:6px 14px}
+/* Dojos em etiquetas */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:#22252d;border:1px solid var(--line);border-radius:999px;padding:6px 6px 6px 12px;font-weight:700}
+.chip small{font-weight:600;opacity:.6}
+.chip button{border:0;background:#3a2a2a;color:#fff;width:26px;height:26px;border-radius:50%;font-size:16px;line-height:1}
+details.mais{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+details.mais summary{font-weight:700;cursor:pointer;padding:4px 0}
