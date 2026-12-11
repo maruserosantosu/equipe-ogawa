@@ -223,6 +223,8 @@ function renderAjustes() {
   let h = `<div class="card"><h3 class="h3">Sua conta</h3>
     <div><b>${esc(membro.nome)}</b> · <span class="pill ok">${esc(p.nome)}</span></div>
     <div class="muted">${esc(eu.email)}${(membro.dojos || []).length ? " · " + esc(membro.dojos.join(", ")) : ""}</div>
+    <label for="nMeuNome">Seu nome (aparece como professor responsável e no registro de presença)</label>
+    <div class="row2"><input id="nMeuNome" value="${esc(membro.nome)}" autocomplete="name"><button class="btn dk sm" id="nSalvaNome" type="button">Salvar</button></div>
     <button class="btn alt mt" id="nSair">Sair desta conta</button></div>`;
   if (p.gestor) {
     const pend = membros.filter(m => m.papel === "pendente"), ok = membros.filter(m => m.papel !== "pendente").sort((a, b) => (a.nome || "").localeCompare(b.nome || "", "pt"));
@@ -239,6 +241,12 @@ function renderAjustes() {
   }
   box.innerHTML = h;
   $("#nSair").onclick = () => signOut(auth);
+  $("#nSalvaNome").onclick = async () => {
+    const n = $("#nMeuNome").value.trim(); if (!n || n === membro.nome) return;
+    try { await updateDoc(ref("membros", eu.uid), { nome: n }); try { await updateProfile(eu, { displayName: n }); } catch (_) {}
+      membro.nome = n; window.OGAWA_NUVEM.membro.nome = n; window.__ogawa.recebido({}); window.__ogawa.toast("Nome salvo: " + n); }
+    catch (x) { window.__ogawa.toast(erro(x), true); }
+  };
   box.querySelectorAll(".mem").forEach(el => {
     const m = membros.find(x => x.id === el.dataset.uid); if (!m) return;
     const ap = el.querySelector("[data-aprovar]");

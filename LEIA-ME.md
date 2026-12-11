@@ -41,7 +41,8 @@ A fazer na versão 2 (dados na nuvem, Firebase):
 - [x] Teste de conexão funcionou no iPhone (gravou e leu em Tóquio) em 10/12/2026
 - [x] Teste de acesso com duas contas: professor bloqueado, suporte com tudo (11/12/2026)
 - [x] Versão 2 completa em /v2: todas as telas da versão 1 com login; alunos, presenças, particulares, campeonatos e mural na nuvem (11/12/2026)
-- [ ] Testar a v2 em dois celulares: cadastrar num e ver no outro
+- [x] Testar a v2 em dois aparelhos: cadastrado no iPhone, presença no Mac, apareceu nos dois (11/12/2026)
+- [x] Cada pessoa pode mudar o próprio nome em Ajustes → Sua conta (v2)
 - [ ] Regras por campo: telefones, nascimento e cuidados só para quem tem contato (hoje, na v2, todo professor aprovado consegue ler a ficha inteira)
 - [ ] Login de cada professor e dados compartilhados entre os dojos
 - [ ] Separar cada academia (para poder oferecer a outras equipes no futuro)

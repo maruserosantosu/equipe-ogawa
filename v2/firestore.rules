@@ -12,7 +12,8 @@ service cloud.firestore {
     match /academias/{acad}/membros/{uid} {
       allow read: if logado() && (request.auth.uid == uid || gestor(acad));
       allow create: if (logado() && request.auth.uid == uid && request.resource.data.papel == 'pendente') || gestor(acad);
-      allow update, delete: if gestor(acad);
+      allow update: if gestor(acad) || (logado() && request.auth.uid == uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nome']));
+      allow delete: if gestor(acad);
     }
     match /academias/{acad}/config/{doc} {
       allow read: if logado();
