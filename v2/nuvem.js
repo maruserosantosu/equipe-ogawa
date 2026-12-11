@@ -2,7 +2,7 @@
    Este arquivo cuida só da nuvem. As telas do app são as mesmas da versão 1 (../app.js). */
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, onAuthStateChanged, signOut, updateProfile } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, onSnapshot, serverTimestamp, writeBatch, arrayUnion, arrayRemove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, onSnapshot, serverTimestamp, writeBatch, arrayUnion, arrayRemove, query, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCyQ-emtkUh99eBbGF3e6t0zTE1j-oVUic",
@@ -22,8 +22,12 @@ const PAPEIS = {
   professor:{ nome: "Professor", gestor: false, app: "resp" },
   recepcao: { nome: "Celular da recepção", gestor: false, app: "outro" }
 };
-/* coleções simples: um documento por item */
-const COLS = { alunos: "alunos", part: "particulares", camp: "campeonatos", mural: "mural" };
+/* coleções simples: um documento por item (os alunos são tratados à parte, em duas partes) */
+const COLS = { part: "particulares", camp: "campeonatos", mural: "mural" };
+/* Ficha do aluno em duas partes:
+   - alunos/{id}: o básico (nome, foto, faixa, graus, dojo…) — todos os aprovados veem
+   - privados/{id}: dados pessoais — só a direção, os professores do dojo do aluno e quem já registrou presença dele */
+const PRIV = ["cont", "emNome", "emTel", "nasc", "cuidado", "cuidadoOk", "pag", "bolsaDesde", "bolsaAte", "bolsaMotivo", "motivo"];
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app); auth.languageCode = "pt";
@@ -124,20 +128,48 @@ document.querySelectorAll("[data-nsair]").forEach(b => b.onclick = () => signOut
    para mandar só o que mudou quando o app salva. As presenças são agrupadas por mês
    (um documento por mês), para gastar menos leituras. */
 const dados = { alunos: [], checks: [], part: [], camp: [], mural: [], cfg: {} };
-const ultimo = { alunos: new Map(), part: new Map(), camp: new Map(), mural: new Map(), checks: new Map() };
+const ultimo = { part: new Map(), camp: new Map(), mural: new Map(), checks: new Map() };
+const pubs = new Map(), privs = new Map();        // como está na nuvem
+const ultimoPub = new Map(), ultimoPriv = new Map(); // texto canônico da última versão conhecida
+const fontesPriv = new Map();                      // cada consulta de dados pessoais -> Map(id -> doc)
+const pedidosAcesso = new Set();
+function separa(a) { const pub = {}, priv = {}; Object.entries(limpo(a)).forEach(([k, v]) => { (PRIV.includes(k) ? priv : pub)[k] = v; }); return { pub, priv }; }
+function montarAlunos() {
+  dados.alunos = [...pubs.values()].map(p => { const pv = privs.get(p.id); if (!pv) return { ...p }; const { dojo, acesso, ...campos } = pv; return { ...p, ...campos }; })
+    .sort((a, b) => (a.num || 0) - (b.num || 0));
+}
 let ultimoCfg = "";
 const mesDe = ts => { const d = new Date(ts); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); };
 let porMes = new Map();   // mês -> itens (como estão na nuvem)
 
 function iniciarDados() {
   tela("nCarregando");
-  const falta = new Set(["cfg", "presencas", ...Object.keys(COLS)]);
+  const falta = new Set(["cfg", "presencas", "alunos", ...Object.keys(COLS)]);
   const pronto = k => { falta.delete(k); if (!falta.size && !appPronto) abrirApp(); else if (appPronto) enviarParaApp(k); };
   escutas.push(onSnapshot(ref("config", "geral"), s => {
     dados.cfg = s.exists() ? s.data() : { dojos: DOJOS_PADRAO.slice() };
     if (!(dados.cfg.dojos || []).length) dados.cfg.dojos = DOJOS_PADRAO.slice();
     ultimoCfg = C(dados.cfg); pronto("cfg");
   }, falhou));
+  escutas.push(onSnapshot(col("alunos"), s => {
+    pubs.clear(); ultimoPub.clear();
+    s.docs.forEach(d => { const o = { ...d.data(), id: d.id }; pubs.set(d.id, o); ultimoPub.set(d.id, C(o)); });
+    montarAlunos(); pronto("alunos");
+  }, falhou));
+  // dados pessoais: a direção vê todos; o professor, os do(s) seu(s) dojo(s) e os que ele já atendeu
+  const p = PAPEIS[membro.papel], consultas = [];
+  if (p.gestor) consultas.push(["todos", col("privados")]);
+  else if (membro.papel === "professor") {
+    (membro.dojos || []).forEach(d => consultas.push(["dojo:" + d, query(col("privados"), where("dojo", "==", d))]));
+    consultas.push(["acesso", query(col("privados"), where("acesso", "array-contains", eu.uid))]);
+  }
+  consultas.forEach(([chave]) => falta.add("priv:" + chave));
+  consultas.forEach(([chave, q]) => escutas.push(onSnapshot(q, s => {
+    fontesPriv.set(chave, new Map(s.docs.map(d => [d.id, d.data()])));
+    privs.clear(); fontesPriv.forEach(m => m.forEach((v, id) => privs.set(id, v)));
+    ultimoPriv.clear(); privs.forEach((v, id) => { const { dojo, acesso, ...campos } = v; ultimoPriv.set(id, C(campos)); });
+    montarAlunos(); pronto("priv:" + chave);
+  }, e => { console.warn("dados pessoais", chave, e); fontesPriv.set(chave, new Map()); pronto("priv:" + chave); })));
   Object.entries(COLS).forEach(([k, nome]) => escutas.push(onSnapshot(col(nome), s => {
     dados[k] = s.docs.map(d => ({ ...d.data(), id: d.id }));
     ultimo[k] = new Map(dados[k].map(o => [o.id, C(o)])); pronto(k);
@@ -153,7 +185,7 @@ function iniciarDados() {
 function falhou(e) { msg(erro(e)); if (!appPronto) tela("nEntrar"); }
 function enviarParaApp(k) {
   if (!window.__ogawa || !window.__ogawa.recebido) return;
-  const chave = k === "presencas" ? "checks" : k;
+  const chave = k === "presencas" ? "checks" : (k === "alunos" || k.startsWith("priv:")) ? "alunos" : k;
   clearTimeout(enviarParaApp.t[chave]);
   enviarParaApp.t[chave] = setTimeout(() => window.__ogawa.recebido({ [chave]: dados[chave] }), 120);
 }
@@ -161,7 +193,29 @@ enviarParaApp.t = {};
 
 /* chamado pelo app a cada save(): manda para a nuvem só o que mudou */
 function salvar(D) {
-  const ops = [];
+  const ops = [], gestor = window.OGAWA_NUVEM.gestor;
+  // alunos: parte básica + parte pessoal
+  const vistos = new Set();
+  (D.alunos || []).forEach(a => {
+    if (!a || !a.id) return; vistos.add(a.id);
+    const { pub, priv } = separa(a), pj = C(pub), novo = !ultimoPub.has(a.id);
+    if (ultimoPub.get(a.id) !== pj) { ops.push(b => b.set(doc(col("alunos"), a.id), JSON.parse(pj))); ultimoPub.set(a.id, pj); }
+    // só grava a parte pessoal quem pode ver (senão apagaria dados que ele não enxerga)
+    if (gestor || novo || ultimoPriv.has(a.id)) {
+      const vj = C(priv), velho = privs.get(a.id);
+      if (ultimoPriv.get(a.id) !== vj || !velho || velho.dojo !== a.dojo) {
+        const acesso = (velho && velho.acesso) || (novo && !gestor ? [eu.uid] : []);
+        ops.push(b => b.set(doc(col("privados"), a.id), { ...JSON.parse(vj), dojo: a.dojo || "", acesso }));
+        ultimoPriv.set(a.id, vj);
+      }
+    }
+  });
+  ultimoPub.forEach((_, id) => {
+    if (vistos.has(id)) return;
+    ops.push(b => b.delete(doc(col("alunos"), id)));
+    if (gestor || ultimoPriv.has(id)) ops.push(b => b.delete(doc(col("privados"), id)));
+    ultimoPub.delete(id); ultimoPriv.delete(id);
+  });
   Object.entries(COLS).forEach(([k, nome]) => {
     const agora = new Map((D[k] || []).filter(o => o && o.id).map(o => [o.id, C(o)]));
     agora.forEach((j, id) => { if (ultimo[k].get(id) !== j) ops.push(b => b.set(doc(col(nome), id), JSON.parse(j))); });
@@ -181,6 +235,13 @@ function salvar(D) {
   ultimo.checks.forEach((j, id) => { if (!agoraC.has(id)) { const v = JSON.parse(j); poe(rem, mesDe(v.ts), v); } });
   rem.forEach((l, mes) => ops.push(b => b.set(doc(col("presencas"), mes), { itens: arrayRemove(...l) }, { merge: true })));
   add.forEach((l, mes) => { for (let i = 0; i < l.length; i += 300) { const parte = l.slice(i, i + 300); ops.push(b => b.set(doc(col("presencas"), mes), { itens: arrayUnion(...parte) }, { merge: true })); } });
+  // quem registra a presença de um aluno passa a ver os dados pessoais dele (fica registrado na ficha)
+  if (!gestor && membro.papel === "professor") add.forEach(l => l.forEach(c => {
+    if (c.sid && !ultimoPriv.has(c.sid) && !pedidosAcesso.has(c.sid)) {
+      pedidosAcesso.add(c.sid);
+      updateDoc(doc(col("privados"), c.sid), { acesso: arrayUnion(eu.uid) }).catch(e => console.warn("acesso", e));
+    }
+  }));
   ultimo.checks = agoraC;
   // configuração da equipe (só quem é gestor)
   const cfgJ = C(D.cfg || {});
@@ -198,10 +259,18 @@ function abrirApp() {
   window.OGAWA_NUVEM = {
     inicial: limpo(dados), salvar, gestor: !!p.gestor, papelApp: p.app, papel: membro.papel,
     membro: { nome: membro.nome || eu.email, email: eu.email, dojos: membro.dojos || [] },
-    ajustes: renderAjustes
+    ajustes: renderAjustes,
+    temPriv: id => privs.has(id)   // este usuário pode ver os dados pessoais deste aluno?
   };
   const s = document.createElement("script"); s.src = "../app.js";
-  s.onload = () => { tela(null); if (p.gestor) escutarPedidos(); };
+  s.onload = () => {
+    tela(null);
+    if (p.gestor) {
+      escutarPedidos();
+      // fichas antigas (gravadas antes da divisão em duas partes): separa os dados pessoais
+      if ([...pubs.values()].some(o => PRIV.some(k => k in o))) salvar(window.__ogawa.D);
+    }
+  };
   document.body.appendChild(s);
 }
 

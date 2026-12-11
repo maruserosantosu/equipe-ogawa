@@ -8,6 +8,13 @@ service cloud.firestore {
     function gestor(acad) { return dono() || (logado() && papel(acad) in ['direcao', 'admin', 'suporte']); }
     function professor(acad) { return gestor(acad) || (logado() && papel(acad) == 'professor'); }
     function aprovado(acad) { return professor(acad) || (logado() && papel(acad) == 'recepcao'); }
+    function meusDojos(acad) { return temCadastro(acad) ? get(/databases/$(database)/documents/academias/$(acad)/membros/$(request.auth.uid)).data.dojos : []; }
+    // só acrescenta a própria pessoa na lista de acesso (acontece quando ela registra a presença do aluno)
+    function soSeAcrescenta() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['acesso'])
+        && request.resource.data.acesso.hasAll(resource.data.acesso)
+        && request.resource.data.acesso.toSet().difference(resource.data.acesso.toSet()) == [request.auth.uid].toSet();
+    }
 
     match /academias/{acad}/membros/{uid} {
       allow read: if logado() && (request.auth.uid == uid || gestor(acad));
@@ -22,6 +29,15 @@ service cloud.firestore {
     match /academias/{acad}/alunos/{id} {
       allow read: if aprovado(acad);
       allow write: if professor(acad);
+    }
+    // dados pessoais do aluno (telefones, nascimento, emergência, cuidados, pagamento)
+    match /academias/{acad}/privados/{id} {
+      allow read: if gestor(acad) || (professor(acad) && (resource.data.dojo in meusDojos(acad) || request.auth.uid in resource.data.acesso));
+      allow create: if gestor(acad) || (professor(acad) && request.resource.data.dojo in meusDojos(acad));
+      allow update: if gestor(acad)
+        || (professor(acad) && (resource.data.dojo in meusDojos(acad) || request.auth.uid in resource.data.acesso))
+        || (professor(acad) && soSeAcrescenta());
+      allow delete: if gestor(acad) || (professor(acad) && resource.data.dojo in meusDojos(acad));
     }
     match /academias/{acad}/presencas/{mes} {
       allow read, write: if aprovado(acad);

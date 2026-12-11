@@ -43,7 +43,8 @@ A fazer na versão 2 (dados na nuvem, Firebase):
 - [x] Versão 2 completa em /v2: todas as telas da versão 1 com login; alunos, presenças, particulares, campeonatos e mural na nuvem (11/12/2026)
 - [x] Testar a v2 em dois aparelhos: cadastrado no iPhone, presença no Mac, apareceu nos dois (11/12/2026)
 - [x] Cada pessoa pode mudar o próprio nome em Ajustes → Sua conta (v2)
-- [ ] Regras por campo: telefones, nascimento e cuidados só para quem tem contato (hoje, na v2, todo professor aprovado consegue ler a ficha inteira)
+- [x] Ficha em duas partes na v2: básico (todos os aprovados) e dados pessoais (direção, professores do dojo do aluno e quem registrou presença dele), protegidos pelas regras do banco (11/12/2026)
+- [ ] Publicar as regras novas e testar a proteção com as duas contas
 - [ ] Login de cada professor e dados compartilhados entre os dojos
 - [ ] Separar cada academia (para poder oferecer a outras equipes no futuro)
 - [ ] Permissões: direção, professor e celular só de leitura
@@ -87,6 +88,7 @@ Para testar ou decidir:
 - Mesmas telas da versão 1, com login.
 - Os dados ficam na nuvem (Firebase, Tóquio) e aparecem em todos os celulares aprovados.
 - Presenças agrupadas por mês, para gastar menos do plano grátis.
+- Ficha do aluno em duas partes: `alunos` (nome, foto, faixa, dojo) e `privados` (telefones, nascimento, emergência, cuidados, pagamento). Quem registra a presença de um aluno de outro dojo entra na lista de acesso dele, e isso fica gravado.
 - Ajustes: "Sua conta", "Pedidos de acesso" e "Equipe com acesso".
 - "Importar cópia" leva para a nuvem os dados de uma cópia da versão 1.
 - O arquivo v2/index.html é montado a partir do index.html da versão 1: `python3 tools/montar_v2.py`.

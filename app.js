@@ -62,7 +62,7 @@ function onde(a){const c=treinos(a);if(!c.length)return 'Ainda sem treinos';cons
 /* Quem pode ver os dados pessoais (telefones, nascimento/aniversário, cuidados):
    direção, o professor responsável e quem já deu aula para o aluno nos últimos 12 meses
    (a presença registrada por ele conta como contato; vale também aula particular). */
-function temContato(a){if(me.papel==='lider'||verTudo(a))return true;const eu=norm(me.nome||'');if(!eu)return false;const lim=Date.now()-365*DAY;
+function temContato(a){if(NUVEM)return NUVEM.gestor||NUVEM.temPriv(a.id);if(me.papel==='lider'||verTudo(a))return true;const eu=norm(me.nome||'');if(!eu)return false;const lim=Date.now()-365*DAY;
   return D.checks.some(c=>c.sid===a.id&&c.ts>lim&&c.por&&norm(c.por)===eu)||D.part.some(p=>p.alunos.includes(a.id)&&p.ts>lim&&norm(p.prof||'')===eu)}
 function verTudo(a){return me.papel==='lider'||(me.papel==='resp'&&a.prof&&norm(a.prof)===norm(me.nome))}
 function pag(a){
