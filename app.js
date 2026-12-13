@@ -107,15 +107,25 @@ let ac=null,comp=null,somMudo=null;
 function wavSilencio(){const sr=8000,n=1600,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,t)=>[...t].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
   w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
   return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
+/* Como o som do app convive com a música de outro app (Spotify, YouTube):
+   abaixa = abaixa a música só durante o sinal ("transient"); junto = toca por cima, sem mexer ("ambient");
+   para = o som do app manda ("playback"; a música para). No iPhone isto depende da versão do sistema. */
+const SESSAO={abaixa:'transient',junto:'ambient',para:'playback'};
+function mixAtual(){try{return TC.mix||'abaixa'}catch(e){return 'abaixa'}}
+let sessaoT=null;
+function sessaoSom(tipo){try{if(navigator.audioSession&&navigator.audioSession.type!==tipo)navigator.audioSession.type=tipo}catch(e){}}
+function sessaoBase(){const m=mixAtual();sessaoSom(m==='para'?'playback':'ambient')}
+function sessaoSinal(){const m=mixAtual();sessaoSom(SESSAO[m]||'ambient');clearTimeout(sessaoT);if(m==='abaixa')sessaoT=setTimeout(sessaoBase,4000)}
 function unlockAudio(){
-  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
-  try{if(!somMudo){somMudo=new Audio(wavSilencio());somMudo.setAttribute('playsinline','');somMudo.loop=false}somMudo.currentTime=0;const p=somMudo.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}
+  sessaoBase();
+  const mix=mixAtual();
+  try{if(mix==='para'){if(!somMudo){somMudo=new Audio(wavSilencio());somMudo.setAttribute('playsinline','');somMudo.loop=false}somMudo.currentTime=0;const p=somMudo.play();if(p&&p.catch)p.catch(()=>{})}}catch(e){}
   try{if(!ac||ac.state==='closed'){ac=new (window.AudioContext||window.webkitAudioContext)();comp=ac.createDynamicsCompressor();comp.threshold.value=-18;comp.ratio.value=6;const mg=ac.createGain();mg.gain.value=0.8;comp.connect(mg);mg.connect(ac.destination)}
     if(ac.state!=='running')ac.resume().catch(()=>{});
     const b=ac.createBuffer(1,1,22050),s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start(0);}catch(e){}
 }
 /* antes de cada sinal: se o iPhone "pausou" o som (outro app, ligação, Bluetooth trocado), tenta voltar */
-function acordarSom(){try{if(ac&&ac.state!=='running')ac.resume().catch(()=>{})}catch(e){}}
+function acordarSom(){sessaoSinal();try{if(ac&&ac.state!=='running')ac.resume().catch(()=>{})}catch(e){}}
 function tone(f,t0,dur,vol,type){acordarSom();const o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.value=f;
   g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(vol,t0+0.008);g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);o.connect(g);g.connect(comp);o.start(t0);o.stop(t0+dur+0.05)}
 function bell(n){ /* sino: parciais de sino com decaimento longo */
@@ -434,7 +444,7 @@ $('#fPart').onsubmit=e=>{
 };
 
 /* ---------- Cronômetro ---------- */
-const T0={aq:15,tec:30,dri:15,rol:30,round:5,aviso:true,modo:'aula',somIni:'sino',somFim:'buzina',somAula:'carrilhao'};
+const T0={aq:15,tec:30,dri:15,rol:30,round:5,aviso:true,modo:'aula',somIni:'sino',somFim:'buzina',somAula:'carrilhao',mix:'abaixa'};
 let TC={...T0};try{TC={...T0,...JSON.parse(localStorage.getItem(KEYT)||'{}')}}catch(e){}
 const saveT=()=>{try{localStorage.setItem(KEYT,JSON.stringify(TC))}catch(e){}};
 const ETAPAS=[['aq','Aquecimento'],['tec','Técnica'],['dri','Drill'],['rol','Rola']];
@@ -512,6 +522,7 @@ $('#mRola').onclick=()=>{if(TC.modo==='rola')return;const go=()=>{TC.modo='rola'
 document.querySelectorAll('#tCfgRola .stepper button').forEach(b=>b.onclick=()=>{TC.round=Math.max(1,Math.min(15,TC.round+(+b.dataset.r)));saveT();if(!tm.run)tReset()});
 $('#tAviso').onchange=()=>{TC.aviso=$('#tAviso').checked;saveT()};
 $('#tTest').onclick=()=>{unlockAudio();setTimeout(()=>{if(!ac||ac.state!=='running')toast('O celular bloqueou o som. Confira o modo silencioso e o volume, e toque em Testar de novo.',true)},500);[0,1,2].forEach(i=>setTimeout(()=>{bipeContagem();flash(String(3-i))},50+i*1000));setTimeout(()=>{somIni();flash('ini')},3050);setTimeout(()=>{somFim();flash('fim')},6000)};
+$('#tMix').value=TC.mix||'abaixa';$('#tMix').onchange=()=>{TC.mix=$('#tMix').value;saveT();unlockAudio();setTimeout(()=>{bipeContagem()},80)};
 /* escolha dos sons */
 function somUI(){[['sIni','ini','somIni'],['sFim','fim','somFim'],['sAula','aula','somAula']].forEach(([id,g,k])=>{const el=$('#'+id);if(!el)return;
   el.innerHTML=Object.entries(SOM[g]).map(([v,it])=>`<option value="${v}"${TC[k]===v?' selected':''}>${it[0]}</option>`).join('');

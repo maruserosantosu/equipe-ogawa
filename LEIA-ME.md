@@ -1,4 +1,4 @@
-# Ogawa Jiu-Jitsu: app de presença (versão 1.13)
+# Ogawa Jiu-Jitsu: app de presença (versão 1.14)
 
 App web para celular, com tema preto. A câmera fica ao vivo e lê o QR do cartão do aluno. Tem cronômetro de aula e de rola com sino. Funciona sem internet depois de instalado.
 
@@ -34,6 +34,7 @@ Feito:
 - [x] Dados pessoais só para quem tem contato com o aluno (v1.10)
 - [ ] Na versão 2: a mesma regra garantida pelo Firebase (hoje é só na tela); incluir o campo de autorização na ficha de matrícula
 - [ ] Completar a lista de dojos da equipe (hoje: Handa, Toyohashi, Shizuoka)
+- [ ] Testar as 3 opções de música (abaixar, tocar junto, parar) com Spotify ou YouTube e a caixinha Bluetooth
 - [ ] Testar os sons no tatame com a caixinha e escolher os definitivos
 
 A fazer na versão 2 (dados na nuvem, Firebase):
@@ -82,6 +83,15 @@ Para testar ou decidir:
 - [ ] Testar os sinais na caixinha Bluetooth com música tocando
 - [ ] Conversar com o Gustavo sobre quem é dono do app
 - [ ] Ver a regra de trabalho extra (副業) da Meidou
+
+## Novidades da versão 1.14
+
+- Tempo → "Se tiver música tocando (Spotify, YouTube…)", com três opções:
+  - Abaixar a música no sinal (em teste): a música baixa só durante o sinal e depois volta.
+  - Tocar junto: a música continua igual, e o sinal toca por cima.
+  - Parar a música no sinal: o som do app manda e toca até no modo silencioso.
+- Nas duas primeiras opções, o modo silencioso do iPhone precisa estar desligado.
+- No iPhone, o resultado depende da versão do sistema. Testar as três com a caixinha.
 
 ## Novidades da versão 1.13
 

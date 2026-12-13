@@ -184,6 +184,13 @@
     <label for="sAula">Aula: exercícios e posições (mais calmo)</label>
     <div class="somRow"><select id="sAula"></select><button type="button" class="btn dk sm" data-ouvir="aula:0">▶ Começo</button><button type="button" class="btn dk sm" data-ouvir="aula:1">▶ Fim</button></div>
     <p class="muted">Na aula, a etapa "Rola" usa os sons do rola. Antes de começar sempre tem a contagem 3-2-1.</p>
+    <label for="tMix">Se tiver música tocando (Spotify, YouTube…)</label>
+    <select id="tMix">
+      <option value="abaixa">Abaixar a música no sinal (em teste)</option>
+      <option value="junto">Tocar junto, sem mexer na música</option>
+      <option value="para">Parar a música no sinal</option>
+    </select>
+    <p class="muted" style="font-size:13px;margin-top:4px">Deixe o app aberto na tela durante o treino. Em “Abaixar” e “Tocar junto”, o modo silencioso do iPhone precisa estar desligado.</p>
     <label class="tog"><input type="checkbox" id="tAviso"> Aviso quando faltar 30 segundos</label>
     <button class="btn dk" id="tTest">Testar o rola completo</button>
   </div>
@@ -244,7 +251,7 @@
     <button class="btn alt" id="wipe">Apagar todos os dados</button>
   </div>
   <div id="nuvemCfg"></div>
-  <p class="muted center" id="verTxt">Ogawa Jiu-Jitsu · app versão 1.13</p>
+  <p class="muted center" id="verTxt">Ogawa Jiu-Jitsu · app versão 1.14</p>
 </section>
 
 <section id="v-print" class="hidden">
