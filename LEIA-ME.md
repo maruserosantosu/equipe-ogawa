@@ -1,4 +1,4 @@
-# Ogawa Jiu-Jitsu: app de presença (versão 1.12)
+# Ogawa Jiu-Jitsu: app de presença (versão 1.13)
 
 App web para celular, com tema preto. A câmera fica ao vivo e lê o QR do cartão do aluno. Tem cronômetro de aula e de rola com sino. Funciona sem internet depois de instalado.
 
@@ -82,6 +82,13 @@ Para testar ou decidir:
 - [ ] Testar os sinais na caixinha Bluetooth com música tocando
 - [ ] Conversar com o Gustavo sobre quem é dono do app
 - [ ] Ver a regra de trabalho extra (副業) da Meidou
+
+## Novidades da versão 1.13
+
+- Som do cronômetro mais confiável no iPhone e no Bluetooth.
+  - O app ativa o som como "mídia", para tocar mesmo com o modo silencioso.
+  - Se o celular pausar o som (outro app, ligação, troca do Bluetooth), o app tenta religar antes de cada sinal.
+  - Se o som estiver bloqueado, o botão "Testar" avisa na tela.
 
 ## Versão 2 (teste, em /v2)
 

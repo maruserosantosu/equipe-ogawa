@@ -101,14 +101,22 @@ $('#sTipo').onchange=()=>{me.tipo=$('#sTipo').value;saveMe();head();renderAgora(
 $('#sEvento').onchange=()=>{me.evento=$('#sEvento').value.trim();saveMe();renderAgora()};
 
 /* ---------- Som (sino) ---------- */
-let ac=null,comp=null;
+let ac=null,comp=null,somMudo=null;
+/* WAV silencioso (0,2 s): tocar um áudio "de mídia" faz o iPhone usar o canal de música,
+   que toca mesmo com o botão do silencioso ligado e sai no Bluetooth */
+function wavSilencio(){const sr=8000,n=1600,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,t)=>[...t].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+  return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
 function unlockAudio(){
   try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
-  try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();comp=ac.createDynamicsCompressor();comp.threshold.value=-18;comp.ratio.value=6;const mg=ac.createGain();mg.gain.value=0.8;comp.connect(mg);mg.connect(ac.destination)}
-    if(ac.state==='suspended')ac.resume();
+  try{if(!somMudo){somMudo=new Audio(wavSilencio());somMudo.setAttribute('playsinline','');somMudo.loop=false}somMudo.currentTime=0;const p=somMudo.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}
+  try{if(!ac||ac.state==='closed'){ac=new (window.AudioContext||window.webkitAudioContext)();comp=ac.createDynamicsCompressor();comp.threshold.value=-18;comp.ratio.value=6;const mg=ac.createGain();mg.gain.value=0.8;comp.connect(mg);mg.connect(ac.destination)}
+    if(ac.state!=='running')ac.resume().catch(()=>{});
     const b=ac.createBuffer(1,1,22050),s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start(0);}catch(e){}
 }
-function tone(f,t0,dur,vol,type){const o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.value=f;
+/* antes de cada sinal: se o iPhone "pausou" o som (outro app, ligação, Bluetooth trocado), tenta voltar */
+function acordarSom(){try{if(ac&&ac.state!=='running')ac.resume().catch(()=>{})}catch(e){}}
+function tone(f,t0,dur,vol,type){acordarSom();const o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.value=f;
   g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(vol,t0+0.008);g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);o.connect(g);g.connect(comp);o.start(t0);o.stop(t0+dur+0.05)}
 function bell(n){ /* sino: parciais de sino com decaimento longo */
   if(!ac)return;n=n||1;const base=620,parts=[[0.5,.35,3.2],[1,1,2.6],[1.19,.55,2.0],[1.56,.45,1.6],[2,.5,1.3],[2.51,.3,1.0],[2.66,.25,.9],[3.01,.2,.7],[4.1,.12,.5]];
@@ -121,12 +129,12 @@ function bell(n){ /* sino: parciais de sino com decaimento longo */
 function bipeContagem(){if(!ac)return;const t0=ac.currentTime+0.01;tone(1715,t0,.22,.85,'sine');tone(3430,t0,.2,.12,'sine')}
 function sinalInicio(){if(!ac)return;const P=[[1271,.5],[2251,1],[3355,.6],[4578,.4],[4967,.25],[5911,.2]];
   [0,.25,.5].forEach(d=>{const t0=ac.currentTime+0.02+d;P.forEach(([f,v])=>tone(f,t0,1.5,v*0.55,'sine'))})}
-function sinalFim(){if(!ac)return;const t0=ac.currentTime+0.02,dur=0.9,o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=1000;
+function sinalFim(){if(!ac)return;acordarSom();const t0=ac.currentTime+0.02,dur=0.9,o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=1000;
   g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(0.7,t0+0.01);g.gain.setValueAtTime(0.7,t0+dur-0.03);g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
   o.connect(g);g.connect(comp);o.start(t0);o.stop(t0+dur+0.05)}
 /* ---- Biblioteca de sons (o professor escolhe na aba Tempo) ---- */
 function nota(f,t0,dur,vol,type){tone(f,t0,dur,vol,type)}
-function plano(f,t0,dur,vol,type){const o=ac.createOscillator(),g=ac.createGain();o.type=type||'square';o.frequency.value=f;
+function plano(f,t0,dur,vol,type){acordarSom();const o=ac.createOscillator(),g=ac.createGain();o.type=type||'square';o.frequency.value=f;
   g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(vol,t0+0.01);g.gain.setValueAtTime(vol,t0+dur-0.03);g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);o.connect(g);g.connect(comp);o.start(t0);o.stop(t0+dur+0.05);return o}
 const SOM={
   /* RoLa: começo */
@@ -241,7 +249,7 @@ async function scan(){
 }
 $('#torch').onclick=async()=>{try{torchOn=!torchOn;await stream.getVideoTracks()[0].applyConstraints({advanced:[{torch:torchOn}]})}catch(e){}};
 $('#startCam').onclick=startCam;$('#stopCam').onclick=stopCam;
-document.addEventListener('visibilitychange',()=>{if(document.hidden)stopCam()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopCam();else acordarSom()});
 
 /* ---------- Alunos ---------- */
 let VISTA='nome';try{VISTA=localStorage.getItem('eo_vista')||'nome'}catch(e){}
@@ -503,7 +511,7 @@ $('#mAula').onclick=()=>{if(TC.modo==='aula')return;const go=()=>{TC.modo='aula'
 $('#mRola').onclick=()=>{if(TC.modo==='rola')return;const go=()=>{TC.modo='rola';saveT();tReset()};tm.run?ask('Parar o cronômetro e trocar para Rola?',go):go()};
 document.querySelectorAll('#tCfgRola .stepper button').forEach(b=>b.onclick=()=>{TC.round=Math.max(1,Math.min(15,TC.round+(+b.dataset.r)));saveT();if(!tm.run)tReset()});
 $('#tAviso').onchange=()=>{TC.aviso=$('#tAviso').checked;saveT()};
-$('#tTest').onclick=()=>{unlockAudio();[0,1,2].forEach(i=>setTimeout(()=>{bipeContagem();flash(String(3-i))},50+i*1000));setTimeout(()=>{somIni();flash('ini')},3050);setTimeout(()=>{somFim();flash('fim')},6000)};
+$('#tTest').onclick=()=>{unlockAudio();setTimeout(()=>{if(!ac||ac.state!=='running')toast('O celular bloqueou o som. Confira o modo silencioso e o volume, e toque em Testar de novo.',true)},500);[0,1,2].forEach(i=>setTimeout(()=>{bipeContagem();flash(String(3-i))},50+i*1000));setTimeout(()=>{somIni();flash('ini')},3050);setTimeout(()=>{somFim();flash('fim')},6000)};
 /* escolha dos sons */
 function somUI(){[['sIni','ini','somIni'],['sFim','fim','somFim'],['sAula','aula','somAula']].forEach(([id,g,k])=>{const el=$('#'+id);if(!el)return;
   el.innerHTML=Object.entries(SOM[g]).map(([v,it])=>`<option value="${v}"${TC[k]===v?' selected':''}>${it[0]}</option>`).join('');
