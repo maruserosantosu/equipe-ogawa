@@ -861,6 +861,7 @@ if(NUVEM){
   if(!NUVEM.gestor){['cardEq','cardDojos'].forEach(id=>{const e=document.getElementById(id);if(e)e.remove()})}
   const bk=document.getElementById('cardBk');if(bk){if(NUVEM.gestor)$('#bkTxt').textContent='Os dados ficam na nuvem. "Exportar" baixa uma cópia de tudo. "Importar" traz para a nuvem os alunos e treinos de uma cópia da versão 1 (sem apagar nada).';else bk.remove()}
   $('#verTxt').textContent='Ogawa Jiu-Jitsu · versão 2 (nuvem) · teste';
+  {const mn=document.getElementById('muralNota');if(mn)mn.textContent='O mural fica na nuvem: todos os professores aprovados veem as publicações na hora.'}
 }
 /* ---------- Início ---------- */
 head();tReset();renderAgora();
