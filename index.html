@@ -251,17 +251,22 @@
     <button class="btn alt" id="wipe">Apagar todos os dados</button>
   </div>
   <div id="nuvemCfg"></div>
-  <p class="muted center" id="verTxt">Ogawa Jiu-Jitsu · app versão 1.15</p>
+  <p class="muted center" id="verTxt">Ogawa Jiu-Jitsu · app versão 1.16</p>
 </section>
 
 <section id="v-print" class="hidden">
   <div class="noprint">
     <button class="btn alt sm" id="prBack">← Alunos</button>
     <h2 class="h2 mt">Imprimir cartões</h2>
-    <div class="card"><label for="prDojo">Quais alunos</label><select id="prDojo"></select>
-    <label for="prDe">Do nº até o nº</label><div class="row"><input id="prDe" inputmode="numeric" placeholder="1"><input id="prAte" inputmode="numeric" placeholder="último" aria-label="até o número"></div>
-    <button class="btn" id="prGo">Montar folha A4</button><button class="btn dk" id="prPrint">Imprimir</button>
-    <p class="muted">Tamanho de cartão de crédito (85,6 × 54 mm), 10 por folha A4. Recorte na linha tracejada.</p></div>
+    <div class="card"><label for="prDojo">Dojo</label><select id="prDojo"></select>
+    <label for="prEstilo">Estilo</label><select id="prEstilo"><option value="eco">Econômico: fundo branco, gasta pouca tinta</option><option value="escuro">Escuro: mais bonito, gasta mais tinta</option></select>
+    <label class="tog"><input type="checkbox" id="prNome"> Mostrar o primeiro nome no cartão</label>
+    <label class="tog"><input type="checkbox" id="prNovos"> Mostrar só quem ainda não tem cartão</label>
+    <div class="prTop"><b id="prConta">0 escolhidos</b><span><button type="button" class="lk" id="prTodos">Todos</button> · <button type="button" class="lk" id="prNenhum">Nenhum</button></span></div>
+    <div id="prSel" class="prSel"></div>
+    <button class="btn" id="prGo">Montar folha A4</button><button class="btn dk" id="prPrint">Imprimir ou salvar em PDF</button>
+    <button class="btn alt hidden" id="prMarcar">Já imprimi: marcar estes cartões</button>
+    <p class="muted">10 cartões por folha A4, no tamanho de cartão de crédito (85,6 × 54 mm). Recorte na linha tracejada.<br>No iPhone: Imprimir → botão Compartilhar → <b>Salvar em Arquivos</b> gera o PDF, para imprimir numa loja de conveniência (ネットプリント).</p></div>
   </div>
   <div class="sheet" id="sheet"></div>
 </section>

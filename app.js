@@ -349,24 +349,29 @@ $('#fNovo').onsubmit=e=>{
 
 /* ---------- Cartão ---------- */
 function rr(x,X,Y,W,H,R){x.beginPath();x.moveTo(X+R,Y);x.arcTo(X+W,Y,X+W,Y+H,R);x.arcTo(X+W,Y+H,X,Y+H,R);x.arcTo(X,Y+H,X,Y,R);x.arcTo(X,Y,X+W,Y,R);x.closePath()}
-function desenharCartao(a){
+/* Cartão no tamanho de cartão de crédito (85,6 × 54 mm).
+   estilo 'escuro' = fundo escuro (mais bonito); 'eco' = fundo branco (gasta bem menos tinta). */
+function desenharCartao(a,op){op=op||{};const eco=op.estilo==='eco';
   const q=qrcode(0,'M');q.addData('EQ-'+pad(a.num));q.make();const mc=q.getModuleCount();
   const c=document.createElement('canvas');c.width=1012;c.height=638;const x=c.getContext('2d');
-  x.fillStyle='#0B0D11';x.fillRect(0,0,1012,638);
-  const g=x.createLinearGradient(0,0,1012,638);g.addColorStop(0,'#1A1F29');g.addColorStop(1,'#0B0D11');x.fillStyle=g;x.fillRect(0,0,1012,638);
+  if(eco){x.fillStyle='#FFFFFF';x.fillRect(0,0,1012,638)}
+  else{x.fillStyle='#0B0D11';x.fillRect(0,0,1012,638);const g=x.createLinearGradient(0,0,1012,638);g.addColorStop(0,'#1A1F29');g.addColorStop(1,'#0B0D11');x.fillStyle=g;x.fillRect(0,0,1012,638)}
+  const cor1=eco?'#111111':'#F6F4EF',cor2=eco?'#555555':'#A9AFBA',corD=eco?'#B3262D':'#E8B84A';
   let tx=44;
   if(logoImg&&logoImg.width){const h=96,w=Math.min(200,logoImg.width*h/logoImg.height);x.drawImage(logoImg,40,26,w,h);tx=40+w+22}
-  x.fillStyle='#F6F4EF';x.font='46px "Archivo Black", "Arial Black", Arial';x.textBaseline='middle';
+  x.fillStyle=cor1;x.font='46px "Archivo Black", "Arial Black", Arial';x.textBaseline='middle';
   let nome=D.cfg.equipe||'OGAWA JIU-JITSU';while(x.measureText(nome).width>1012-tx-40&&nome.length>4)nome=nome.slice(0,-1);x.fillText(nome,tx,74);
-  x.fillStyle='#FFFFFF';rr(x,40,160,410,410,22);x.fill();
+  x.fillStyle='#FFFFFF';rr(x,40,160,410,410,22);x.fill();if(eco){x.strokeStyle='#DDDDDD';x.lineWidth=3;rr(x,40,160,410,410,22);x.stroke()}
   const s=Math.floor(300/mc),o=Math.round(40+(410-s*mc)/2),oy=Math.round(160+(410-s*mc)/2);x.fillStyle='#000';
   for(let r=0;r<mc;r++)for(let k=0;k<mc;k++)if(q.isDark(r,k))x.fillRect(o+k*s,oy+r*s,s,s);
   x.textBaseline='alphabetic';
-  x.fillStyle='#A9AFBA';x.font='30px "DM Sans", Arial';x.fillText('Nº do aluno',496,250);
-  x.fillStyle='#F6F4EF';x.font='124px "Archivo Black", "Arial Black", Arial';x.fillText(pad(a.num),486,386);
-  x.fillStyle='#E8B84A';x.font='bold 26px "DM Sans", Arial';x.fillText('Apresente ao professor',496,460);
-  x.fillStyle='#A9AFBA';x.font='26px "DM Sans", Arial';x.fillText('antes de entrar no tatame.',496,496);
-  x.fillStyle='#111';x.fillRect(0,600,1012,38);x.fillStyle='#C62F26';x.fillRect(760,600,170,38);
+  x.fillStyle=cor2;x.font='30px "DM Sans", Arial';x.fillText('Nº do aluno',496,op.nome?220:250);
+  x.fillStyle=cor1;x.font='124px "Archivo Black", "Arial Black", Arial';x.fillText(pad(a.num),486,op.nome?350:386);
+  let y=460;
+  if(op.nome){const pn=String(a.nome||'').trim().split(/\s+/)[0]||'';x.fillStyle=cor1;x.font='bold 40px "DM Sans", Arial';let t=pn;while(x.measureText(t).width>480&&t.length>2)t=t.slice(0,-1);x.fillText(t,496,420);y=478}
+  x.fillStyle=corD;x.font='bold 26px "DM Sans", Arial';x.fillText('Apresente ao professor',496,y);
+  x.fillStyle=cor2;x.font='26px "DM Sans", Arial';x.fillText('antes de entrar no tatame.',496,y+36);
+  x.fillStyle=eco?'#EEEEEE':'#111';x.fillRect(0,600,1012,38);x.fillStyle='#C62F26';x.fillRect(760,600,170,38);
   return c;
 }
 function baixar(blob,nome){
@@ -532,13 +537,29 @@ document.querySelectorAll('[data-ouvir]').forEach(b=>b.onclick=()=>{unlockAudio(
 
 /* ---------- Impressão de cartões ---------- */
 $('#toPrint').onclick=()=>nav('print');$('#prBack').onclick=()=>nav('alunos');
-function fillPrint(){opts($('#prDojo'),D.cfg.dojos,$('#prDojo').value,'Todos os dojos');$('#sheet').innerHTML=''}
+/* Escolha dos cartões: marca quem vai imprimir. Cada aluno guarda quantas vezes o cartão foi impresso (vias). */
+let prEsc=new Set(),prVistos=new Set();
+const via=a=>+a.cartoes||(a.cartao?1:0);
+function fillPrint(){opts($('#prDojo'),D.cfg.dojos,$('#prDojo').value,'Todos os dojos');$('#sheet').innerHTML='';$('#prMarcar').classList.add('hidden');renderPrSel()}
+function prFiltrados(){const fd=$('#prDojo').value,so=$('#prNovos').checked;return D.alunos.filter(a=>(!fd||a.dojo===fd)&&(!so||!via(a))).sort((x,y)=>x.num-y.num)}
+function renderPrSel(){const l=prFiltrados();
+  l.forEach(a=>{if(!prVistos.has(a.id)){prVistos.add(a.id);if(!via(a))prEsc.add(a.id)}}); // quem nunca teve cartão já vem marcado
+  $('#prSel').innerHTML=l.length?l.map(a=>{const v=via(a);return `<label class="prIt"><input type="checkbox" data-id="${esc(a.id)}"${prEsc.has(a.id)?' checked':''}><span class="n">${esc(pad(a.num))}</span><span class="nm">${esc(a.nome)}</span><span class="pill ${v?'':'ok'}">${v?(v+1)+'ª via':'novo'}</span></label>`}).join(''):'<p class="muted">Nenhum aluno nesse filtro.</p>';
+  $('#prSel').querySelectorAll('input').forEach(i=>i.onchange=()=>{i.checked?prEsc.add(i.dataset.id):prEsc.delete(i.dataset.id);prConta()});prConta()}
+function prConta(){const n=prFiltrados().filter(a=>prEsc.has(a.id)).length;$('#prConta').textContent=n+' escolhido(s) · '+Math.ceil(n/10)+' folha(s) A4'}
+$('#prDojo').onchange=renderPrSel;$('#prNovos').onchange=renderPrSel;
+$('#prTodos').onclick=()=>{prFiltrados().forEach(a=>prEsc.add(a.id));renderPrSel()};
+$('#prNenhum').onclick=()=>{prFiltrados().forEach(a=>prEsc.delete(a.id));renderPrSel()};
+let prLista=[];
 $('#prGo').onclick=()=>{
-  const fd=$('#prDojo').value,de=parseInt($('#prDe').value,10)||1,ate=parseInt($('#prAte').value,10)||1e9;
-  const l=D.alunos.filter(a=>(!fd||a.dojo===fd)&&a.num>=de&&a.num<=ate).sort((x,y)=>x.num-y.num);
-  $('#sheet').innerHTML='';if(!l.length){toast('Nenhum aluno nesse filtro.',true);return}
-  l.forEach(a=>{const i=new Image();i.alt='Cartão nº '+pad(a.num);i.src=desenharCartao(a).toDataURL('image/png');$('#sheet').appendChild(i)});
+  const l=prFiltrados().filter(a=>prEsc.has(a.id));
+  $('#sheet').innerHTML='';prLista=l;$('#prMarcar').classList.toggle('hidden',!l.length);
+  if(!l.length){toast('Marque pelo menos um aluno na lista.',true);return}
+  const op={estilo:$('#prEstilo').value,nome:$('#prNome').checked};
+  l.forEach(a=>{const i=new Image();i.alt='Cartão nº '+pad(a.num);i.src=desenharCartao(a,op).toDataURL('image/png');$('#sheet').appendChild(i)});
+  toast(l.length+' cartão(ões) · '+Math.ceil(l.length/10)+' folha(s) A4');
 };
+$('#prMarcar').onclick=()=>{if(!prLista.length)return;ask('Marcar estes '+prLista.length+' cartões como impressos? O app conta as vias (1ª, 2ª…) de cada aluno.',()=>{const t=Date.now();prLista.forEach(a=>{const x=byId(a.id);if(x){x.cartoes=via(x)+1;x.cartao=t;prEsc.delete(x.id)}});if(save()){toast('Marcados como impressos.');$('#prMarcar').classList.add('hidden');renderPrSel()}})};
 $('#prPrint').onclick=()=>{if(!$('#sheet').children.length)$('#prGo').click();setTimeout(()=>window.print(),400)};
 
 /* ---------- Painel ---------- */

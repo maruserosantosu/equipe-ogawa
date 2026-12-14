@@ -225,3 +225,11 @@ Para testar ou decidir:
 ## Atualizar o app
 
 Suba os arquivos novos no mesmo repositório. Se o celular mostrar a versão antiga, feche o app e abra de novo.
+
+### 1.16 — Carteirinhas mais fáceis e baratas
+- Imprimir cartões: **10 por folha A4** (antes eram 8).
+- Lista para **escolher quais alunos** (marcar 1, alguns ou todos), com contagem de cartões e folhas.
+- Cada aluno mostra **"novo" ou "2ª via, 3ª via…"**; botão "Já imprimi" soma a via.
+- Opção "Mostrar só quem ainda não tem cartão".
+- Estilo **Econômico** (fundo branco, pouca tinta) ou Escuro; opção de mostrar o primeiro nome.
+- Botão "Imprimir ou salvar em PDF" (para imprimir em loja de conveniência / ネットプリント).

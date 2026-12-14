@@ -106,8 +106,8 @@ input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--red)
 /* Impressão */
 .sheet{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
 .sheet img{width:100%;height:auto;border:1px dashed #777;border-radius:12px}
-@media print{@page{size:A4;margin:12mm}body{background:#fff}.top,.tabs,.noprint,.modal{display:none!important}main{padding:0;max-width:none}section{display:none!important}#v-print{display:block!important}
-.sheet{grid-template-columns:repeat(2,85.6mm);gap:6mm;justify-content:center}.sheet img{width:85.6mm;height:54mm;border:.2mm dashed #999;border-radius:3mm;break-inside:avoid}}
+@media print{@page{size:A4;margin:7mm 8mm}body{background:#fff}.top,.tabs,.noprint,.modal,#flashSinal,#v-print>.msg{display:none!important}main{padding:0;max-width:none}section{display:none!important}#v-print{display:block!important}
+.sheet{grid-template-columns:repeat(2,85.6mm);gap:2.4mm 5mm;justify-content:center}.sheet img{width:85.6mm;height:54mm;border:.2mm dashed #999;border-radius:3mm;break-inside:avoid}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* 1.2 */
@@ -215,3 +215,11 @@ details.mais summary{font-weight:700;cursor:pointer;padding:4px 0}
   body[data-v="tempo"] #v-tempo .row:not(.mt){left:calc(env(safe-area-inset-left) + 12px);width:40vw}
   body[data-v="tempo"] #v-tempo .row .btn{padding:10px 12px;font-size:16px;min-height:0}
 }
+
+/* Escolha dos cartões para imprimir */
+.prTop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:10px 0 4px}.prTop span{white-space:nowrap}
+.prTop .lk{background:none;border:0;color:var(--gold);font:inherit;font-weight:700;padding:4px;text-decoration:underline}
+.prSel{max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:4px 8px;margin-bottom:10px}
+.prIt{display:flex;align-items:center;gap:8px;padding:8px 2px;border-bottom:1px solid var(--line);margin:0;font-weight:500}
+.prIt:last-child{border-bottom:0}.prIt input{width:auto;margin:0}
+.prIt .n{font-weight:800;min-width:42px}.prIt .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
