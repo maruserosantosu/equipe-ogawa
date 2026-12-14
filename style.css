@@ -200,3 +200,18 @@ details.mais summary{font-weight:700;cursor:pointer;padding:4px 0}
   #painel{columns:3}
   #lista,#lista>.grp{grid-template-columns:1fr 1fr 1fr}
 }
+
+/* ---- Cronômetro com o celular deitado: tela cheia, números grandes ---- */
+@media (orientation:landscape) and (max-height:600px){
+  body[data-v="tempo"] header.top, body[data-v="tempo"] nav.tabs{display:none!important}
+  body[data-v="tempo"] #v-tempo .seg2, body[data-v="tempo"] #v-tempo .card{display:none!important}
+  body[data-v="tempo"] #v-tempo .clock{position:fixed;inset:0;margin:0;border:0;border-radius:0;z-index:40;display:flex;flex-direction:column;justify-content:center;align-items:center;
+    padding:2vh calc(env(safe-area-inset-right) + 12px) 16vh calc(env(safe-area-inset-left) + 12px)}
+  body[data-v="tempo"] #v-tempo .clock .digits{font-size:min(58vh,25vw);line-height:1;letter-spacing:0}
+  body[data-v="tempo"] #v-tempo .clock .phase{font-size:min(9vh,5vw)}
+  body[data-v="tempo"] #v-tempo .clock .next{font-size:min(5vh,3vw)}
+  body[data-v="tempo"] #v-tempo .row{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:41;margin:0;gap:8px}
+  body[data-v="tempo"] #v-tempo .row.mt{right:calc(env(safe-area-inset-right) + 12px);width:30vw}
+  body[data-v="tempo"] #v-tempo .row:not(.mt){left:calc(env(safe-area-inset-left) + 12px);width:40vw}
+  body[data-v="tempo"] #v-tempo .row .btn{padding:10px 12px;font-size:16px;min-height:0}
+}

@@ -74,7 +74,7 @@ function sessao(){return {tipo:me.tipo||'aula',evento:me.tipo==='aula'?'':(me.ev
 
 /* ---------- Interface geral ---------- */
 let atual='ler';
-function nav(v){atual=v;
+function nav(v){atual=v;document.body.dataset.v=v;
   document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('hidden',s.id!=='v-'+v));
   const tab={novo:'alunos',aluno:'alunos',print:'alunos',part:'alunos',camp:'alunos',post:'mural'}[v]||v;
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-current',String(b.dataset.v===tab)));
