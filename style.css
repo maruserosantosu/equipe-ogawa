@@ -223,3 +223,9 @@ details.mais summary{font-weight:700;cursor:pointer;padding:4px 0}
 .prIt{display:flex;align-items:center;gap:8px;padding:8px 2px;border-bottom:1px solid var(--line);margin:0;font-weight:500}
 .prIt:last-child{border-bottom:0}.prIt input{width:auto;margin:0}
 .prIt .n{font-weight:800;min-width:42px}.prIt .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Idade em destaque na ficha */
+.idBox{display:flex;gap:14px;align-items:center;background:#1E2633;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0}
+.idN{font-family:"Archivo Black","Arial Black",Arial;font-size:44px;line-height:1;color:var(--gold);white-space:nowrap}
+.idN small{font-family:"DM Sans",Arial;font-size:16px;font-weight:700;color:var(--ink,#F6F4EF)}
+.idC{display:flex;flex-direction:column;gap:2px;min-width:0}.idC b{font-size:18px}

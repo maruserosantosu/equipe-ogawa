@@ -309,6 +309,28 @@ function idade(a){if(!a.nasc)return null;const n=new Date(a.nasc),h=new Date();l
 /* dias até o próximo aniversário (0 = hoje); null sem data */
 function diasNiver(a){if(!a.nasc)return null;const n=new Date(a.nasc),h=new Date();const hoje=new Date(h.getFullYear(),h.getMonth(),h.getDate());
   let p=new Date(h.getFullYear(),n.getMonth(),n.getDate());if(p<hoje)p=new Date(h.getFullYear()+1,n.getMonth(),n.getDate());return Math.round((p-hoje)/DAY)}
+/* Categorias de competição (padrão IBJJF/CBJJ). A idade de competição é a idade que o aluno faz no ano (ano atual − ano de nascimento).
+   Pesos: limites COM kimono, adulto/master e juvenil. Crianças: o peso varia por evento, então não calculamos. Sempre conferir a tabela do campeonato. */
+function idadeComp(a){return a.nasc?new Date().getFullYear()-new Date(a.nasc).getFullYear():null}
+function catIdade(a){const i=idadeComp(a);if(i===null)return null;
+  if(i<4)return 'Abaixo da idade de competição';
+  const k=[['Pré-Mirim',4],['Mirim',7],['Infantil',10],['Infanto-Juvenil',13]];
+  for(const [n,ini] of k)if(i<ini+3)return n+' '+(i-ini+1);
+  if(i<18)return 'Juvenil '+(i-15);if(i<30)return 'Adulto';
+  const m=[30,36,41,46,51,56,61];let t=1;m.forEach((x,j)=>{if(i>=x)t=j+1});return 'Master '+t}
+const PESOS={
+  M:{ad:[57.5,64,70,76,82.3,88.3,94.3,100.5],ju:[53.5,58.5,64,69,74,79.3,84.3,89.3]},
+  F:{ad:[48.5,53.5,58.5,64,69,74,79.3],ju:[44.3,48.3,52.5,56.5,60.5,65,69]}};
+const NOMES_PESO=['Galo','Pluma','Pena','Leve','Médio','Meio-Pesado','Pesado','Super-Pesado','Pesadíssimo'];
+function catPeso(a){const p=parseFloat(a.peso),i=idadeComp(a);if(!p||i===null)return null;
+  if(i<16)return 'peso: ver a tabela do campeonato (criança)';
+  if(!a.sexo||!PESOS[a.sexo])return 'marque o sexo para calcular o peso';
+  const t=PESOS[a.sexo][i<18?'ju':'ad'];let k=t.findIndex(x=>p<=x);
+  if(k<0)return (a.sexo==='F'&&i>=18?'Super-Pesado':NOMES_PESO[t.length])+' (acima de '+String(t[t.length-1]).replace('.',',')+' kg)';
+  return NOMES_PESO[k]+' (até '+String(t[k]).replace('.',',')+' kg)'}
+function catBox(a){if(!temContato(a))return '';const i=idade(a);if(i===null)return '';
+  const ci=catIdade(a),cp=catPeso(a),ano=new Date().getFullYear();
+  return `<div class="idBox"><div class="idN">${i}<small> anos</small></div><div class="idC"><b>${esc(ci)}</b><span>Faixa ${esc(a.faixa)}${a.sexo?' · '+(a.sexo==='F'?'Feminino':'Masculino'):''}</span>${a.peso?`<span>${esc(String(a.peso).replace('.',','))} kg${a.pesoEm?' em '+dmy(a.pesoEm):''} · ${esc(cp)}</span>`:'<span class="muted">Sem peso anotado</span>'}<span class="muted" style="font-size:12px">Categoria de competição ${ano} (estimativa: confira a tabela do evento)</span></div></div>`}
 function cuidHTML(a){return a.cuidado?`<div class="cuid"><b>⚠️ Atenção no treino</b><div>${esc(a.cuidado)}</div></div>`:''}
 function idTxt(a){const i=idade(a);return i===null?'':i+' anos · '}
 function fotoHTML(a,cls){return a.foto?`<img class="${cls}" src="${a.foto}" alt="Foto de ${esc(a.nome)}">`:''}
@@ -317,7 +339,7 @@ function formNovo(a){
   opts($('#nDojo'),D.cfg.dojos,a?a.dojo:me.dojo);
   $('#nCat').value=a?a.cat:'kids';opts($('#nFaixa'),FAIXAS[$('#nCat').value],a?a.faixa:'Branca');
   fotoNova=undefined;fotoPrev(a&&a.foto);$('#nNasc').value=a&&a.nasc?isoDay(a.nasc):'';
-  $('#nNome').value=a?a.nome:'';$('#nGraus').value=a?a.graus:0;$('#nPag').value=a?a.pag:'dia';$('#nProf').value=a?a.prof:me.nome;$('#nCont').value=a?a.cont||'':'';$('#nEmNome').value=a?a.emNome||'':'';$('#nEmTel').value=a?a.emTel||'':'';$('#nCuidOk').checked=!!(a&&a.cuidadoOk);$('#nCuid').value=a?a.cuidado||'':'';$('#nCuid').disabled=!$('#nCuidOk').checked;
+  $('#nNome').value=a?a.nome:'';$('#nGraus').value=a?a.graus:0;$('#nPag').value=a?a.pag:'dia';$('#nProf').value=a?a.prof:me.nome;$('#nCont').value=a?a.cont||'':'';$('#nEmNome').value=a?a.emNome||'':'';$('#nSexo').value=a&&a.sexo||'';$('#nPeso').value=a&&a.peso?a.peso:'';$('#nEmTel').value=a?a.emTel||'':'';$('#nCuidOk').checked=!!(a&&a.cuidadoOk);$('#nCuid').value=a?a.cuidado||'':'';$('#nCuid').disabled=!$('#nCuidOk').checked;
   $('#nFaixaDesde').value=isoDay(a&&a.faixaDesde?a.faixaDesde:Date.now());
   $('#nBDe').value=a&&a.bolsaDesde?isoDay(a.bolsaDesde):isoDay(Date.now());$('#nBAte').value=a&&a.bolsaAte?isoDay(a.bolsaAte):'';$('#nBMot').value=a?a.bolsaMotivo||'':'';
   $('#bolsaBox').classList.toggle('hidden',$('#nPag').value!=='bolsa');
@@ -341,7 +363,7 @@ $('#fNovo').onsubmit=e=>{
   const fd=$('#nFaixaDesde').value?new Date($('#nFaixaDesde').value+'T12:00').getTime():Date.now();
   const day=v=>v?new Date(v+'T12:00').getTime():0;
   const a={...base,nome,cat:$('#nCat').value,faixa:$('#nFaixa').value,graus:+$('#nGraus').value,pag:$('#nPag').value,dojo:$('#nDojo').value,prof:$('#nProf').value.trim()||me.nome||'',cont:$('#nCont').value.trim(),faixaDesde:fd,upd:Date.now()};
-  a.nasc=day($('#nNasc').value)||0;a.emNome=$('#nEmNome').value.trim();a.emTel=$('#nEmTel').value.trim();{const cu=$('#nCuid').value.trim();if($('#nCuidOk').checked&&cu){a.cuidado=cu;a.cuidadoOk=(base.cuidadoOk&&base.cuidado)?base.cuidadoOk:Date.now()}else{delete a.cuidado;delete a.cuidadoOk}}if(fotoNova!==undefined){if(fotoNova)a.foto=fotoNova;else delete a.foto}
+  a.nasc=day($('#nNasc').value)||0;{const sx=$('#nSexo').value;if(sx)a.sexo=sx;else delete a.sexo;const pe=parseFloat(String($('#nPeso').value).replace(',','.'));if(pe>0){a.peso=Math.round(pe*10)/10;a.pesoEm=(base.peso===a.peso&&base.pesoEm)?base.pesoEm:Date.now()}else{delete a.peso;delete a.pesoEm}}a.emNome=$('#nEmNome').value.trim();a.emTel=$('#nEmTel').value.trim();{const cu=$('#nCuid').value.trim();if($('#nCuidOk').checked&&cu){a.cuidado=cu;a.cuidadoOk=(base.cuidadoOk&&base.cuidado)?base.cuidadoOk:Date.now()}else{delete a.cuidado;delete a.cuidadoOk}}if(fotoNova!==undefined){if(fotoNova)a.foto=fotoNova;else delete a.foto}
   if(a.pag==='bolsa'){a.bolsaDesde=day($('#nBDe').value)||Date.now();a.bolsaAte=day($('#nBAte').value);a.bolsaMotivo=$('#nBMot').value.trim()}
   const i=D.alunos.findIndex(x=>x.id===a.id);if(i>=0)D.alunos[i]=a;else D.alunos.push(a);
   if(save())abrir(a.id,editId?'Dados atualizados.':'Cadastro salvo. O cartão está pronto abaixo.');
@@ -389,7 +411,7 @@ function abrir(id,aviso){
   const v=$('#v-aluno');
   v.innerHTML=`<button class="btn alt sm" id="back">← Voltar</button>
   ${aviso?`<div class="msg ok mt">${esc(aviso)}</div>`:''}
-  <div class="card mt">${fotoHTML(a,'fotoG')}<div class="muted">Nº ${esc(pad(a.num))} · ${temContato(a)?idTxt(a):''}${a.cat==='kids'?'Criança':'Adulto'}</div><h2 style="font-size:28px;margin:4px 0">${esc(a.nome)}</h2>${temContato(a)?cuidHTML(a):''}${(()=>{if(!temContato(a))return '';const dn=diasNiver(a);return dn===0?'<div class="niver">🎂 Hoje é aniversário! '+idade(a)+' anos</div>':a.nasc?'<div class="muted">Aniversário: '+new Date(a.nasc).getDate()+'/'+(new Date(a.nasc).getMonth()+1)+(dn<=7?' · em '+dn+' dia(s)':'')+'</div>':''})()}${beltBar(a)}
+  <div class="card mt">${fotoHTML(a,'fotoG')}<div class="muted">Nº ${esc(pad(a.num))} · ${a.cat==='kids'?'Criança':'Adulto'}</div><h2 style="font-size:28px;margin:4px 0">${esc(a.nome)}</h2>${catBox(a)}${temContato(a)?cuidHTML(a):''}${(()=>{if(!temContato(a))return '';const dn=diasNiver(a);return dn===0?'<div class="niver">🎂 Hoje é aniversário! '+idade(a)+' anos</div>':a.nasc?'<div class="muted">Aniversário: '+new Date(a.nasc).getDate()+'/'+(new Date(a.nasc).getMonth()+1)+(dn<=7?' · em '+dn+' dia(s)':'')+'</div>':''})()}${beltBar(a)}
   <div>Faixa ${esc(a.faixa)} · ${esc(a.graus)} grau(s)${a.faixaDesde?' · nesta faixa desde '+dmy(a.faixaDesde):''}</div>
   <div class="muted">Responsável: ${esc(a.prof)} · ${esc(a.dojo)}${a.cont&&temContato(a)?' · '+esc(a.cont):''}</div>
   <div class="prog"><i style="width:${Math.min(100,n*100/m)}%"></i></div><div><b>${n} de ${m}</b> treinos desde o último grau</div>
@@ -888,7 +910,7 @@ if(NUVEM){
 head();tReset();renderAgora();
 if(!D.cfg.dojos.length||!me.dojo)$('#res').innerHTML='<div class="msg wa">Primeiro passo: em Ajustes, coloque seu nome, os dojos da equipe e o dojo de hoje.</div>';
 if(!NUVEM&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-window.__ogawa={get D(){return D},carregarExemplo,apagarExemplo,tm:()=>tm,TC:()=>TC,registrar,lerTexto,
+window.__ogawa={get D(){return D},carregarExemplo,apagarExemplo,tm:()=>tm,TC:()=>TC,registrar,lerTexto,abrir,
   /* a nuvem chama isto quando chegam dados novos de outro celular */
   recebido(novo){Object.keys(novo).forEach(k=>{D[k]=k==='cfg'?{...CFG0,...novo.cfg}:novo[k]});refrescar()},toast};
 })();

@@ -226,6 +226,13 @@ Para testar ou decidir:
 
 Suba os arquivos novos no mesmo repositório. Se o celular mostrar a versão antiga, feche o app e abra de novo.
 
+### 1.17 — Idade em destaque e categoria de competição
+- Ficha do aluno: **idade grande** logo abaixo do nome.
+- Categoria por idade (Pré-Mirim, Mirim, Infantil, Infanto-Juvenil, Juvenil, Adulto, Master 1–7), pela idade que o aluno faz no ano.
+- Novos campos **Sexo** e **Peso (kg)**, com data da pesagem. Ficam na parte privada (só gestor e professores com contato).
+- Categoria de peso (com kimono) para juvenil, adulto e master. Crianças: ver a tabela de cada campeonato.
+- É estimativa: sempre conferir a tabela do evento.
+
 ### 1.16 — Carteirinhas mais fáceis e baratas
 - Imprimir cartões: **10 por folha A4** (antes eram 8).
 - Lista para **escolher quais alunos** (marcar 1, alguns ou todos), com contagem de cartões e folhas.

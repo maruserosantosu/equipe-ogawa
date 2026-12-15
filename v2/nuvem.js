@@ -27,7 +27,7 @@ const COLS = { part: "particulares", camp: "campeonatos", mural: "mural" };
 /* Ficha do aluno em duas partes:
    - alunos/{id}: o básico (nome, foto, faixa, graus, dojo…) — todos os aprovados veem
    - privados/{id}: dados pessoais — só a direção, os professores do dojo do aluno e quem já registrou presença dele */
-const PRIV = ["cont", "emNome", "emTel", "nasc", "cuidado", "cuidadoOk", "pag", "bolsaDesde", "bolsaAte", "bolsaMotivo", "motivo"];
+const PRIV = ["cont", "emNome", "emTel", "nasc", "peso", "pesoEm", "sexo", "cuidado", "cuidadoOk", "pag", "bolsaDesde", "bolsaAte", "bolsaMotivo", "motivo"];
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app); auth.languageCode = "pt";
